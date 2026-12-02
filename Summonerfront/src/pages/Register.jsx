@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RegisterApi } from "../service/ApiClient";
+import { RegisterApi } from "../services/ApiClient";
 
 function Register() {
     const backgroundUrl = "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_89.jpg";
