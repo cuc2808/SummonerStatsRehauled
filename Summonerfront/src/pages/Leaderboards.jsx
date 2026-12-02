@@ -1,4 +1,4 @@
-import styles from '../styles/Leaderboards.css';
+
 
 function Leaderboards() {
     return (
