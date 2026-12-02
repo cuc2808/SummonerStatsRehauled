@@ -1,3 +1,5 @@
+import styles from '../styles/Settings.css';
+
 function Settings() {
     return (
         <div className="settings-page">

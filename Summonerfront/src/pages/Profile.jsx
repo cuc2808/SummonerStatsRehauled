@@ -1,3 +1,5 @@
+import styles from '../styles/Profile.css';
+
 function Profile() {
     return (
         <div className="profile-page">

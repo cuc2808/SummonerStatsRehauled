@@ -1,3 +1,5 @@
+import styles from '../styles/Community.css';
+
 function Community() {
     return (
         <div className="community-page">

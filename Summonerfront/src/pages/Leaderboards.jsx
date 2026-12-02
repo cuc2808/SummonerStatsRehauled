@@ -1,3 +1,5 @@
+import styles from '../styles/Leaderboards.css';
+
 function Leaderboards() {
     return (
         <div className="leaderboards-page">

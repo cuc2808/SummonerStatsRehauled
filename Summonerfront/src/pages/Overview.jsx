@@ -1,3 +1,5 @@
+import styles from '../styles/Overview.css';
+
 function Overview() {
     return <>
         <div className="overview-page">
