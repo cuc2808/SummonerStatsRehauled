@@ -1,8 +1,9 @@
 function Settings() {
     return (
-        <main>
+        <div className="settings-page">
             <h1>Settings</h1>
-        </main>
+            <p>This is the Settings page.</p>
+        </div>
     );
 }
 

@@ -1,8 +1,9 @@
 function Profile() {
     return (
-        <main>
+        <div className="profile-page">
             <h1>Profile</h1>
-        </main>
+            <p>This is the Profile page.</p>
+        </div>
     );
 }
 

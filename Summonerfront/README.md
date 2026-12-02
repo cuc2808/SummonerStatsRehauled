@@ -14,3 +14,30 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+
+## Registrering
+
+Start backend på `http://localhost:7070`, og start frontend med `npm run dev`.
+Genstart frontend, hvis den allerede kørte, da proxyindstillingerne blev ændret.
+
+Register sender kun `username` og `password`. Backend understøtter endnu ikke email.
+Efter oprettelse vises en besked og et link til Login; registrering logger ikke automatisk ind.
+
+Browseren kalder `/api/auth/register`. Vite videresender `/api/*` til backend på port 7070
+og fjerner `/api`, så kaldet rammer `/auth/register`. Samme proxy bruges ved `npm run preview`.
+Ved produktion skal webserveren tilsvarende videresende `/api/*` til backend.
+
+Kør `npm test` for at kontrollere registreringskaldet med simulerede API-svar.
+Testene opretter ingen brugere i databasen.
+
+
+## Login
+
+Login sender `username` og `password` til `/api/auth/login`, der videresendes til
+backendens `/auth/login`. Ved succes gemmes JWT i den eksisterende `jwtToken`-nøgle
+og brugeren sendes til My Profile. Password gemmes ikke i browserens lager.
+
+Topmenuen viser Profile ved login. Sign out fjerner tokenet og sender brugeren til Login.
+Ved genindlæsning gendannes visningsstatus fra tokenet, hvis det ikke er udløbet.
+Backend står stadig for at validere tokenet ved beskyttede API-kald.

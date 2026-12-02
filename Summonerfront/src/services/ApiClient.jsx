@@ -1,0 +1,23 @@
+export async function RegisterApi(username, password) {
+    const response = await fetch("http://localhost:7070/auth/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain"
+                },
+                body: JSON.stringify({ username, password })
+            });
+    return response;
+}
+
+export async function LoginApi(username, password) {
+    const response = await fetch("http://localhost:7070/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain"
+                },
+                body: JSON.stringify({ username, password })
+            });
+        const userdata = await response.json();
+        localStorage.setItem("user", JSON.stringify(userdata));
+    return response;
+}

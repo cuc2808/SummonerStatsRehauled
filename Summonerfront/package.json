@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "node_modules/.bin/vite build",
     "lint": "node_modules/.bin/eslint .",
-    "preview": "node_modules/.bin/vite preview"
+    "preview": "node_modules/.bin/vite preview",
+    "test": "node --test"
   },
   "dependencies": {
     "react": "^19.3.1",

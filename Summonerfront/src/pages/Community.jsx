@@ -1,8 +1,9 @@
 function Community() {
     return (
-        <main>
+        <div className="community-page">
             <h1>Community</h1>
-        </main>
+            <p>This is the Community page.</p>
+        </div>
     );
 }
 
