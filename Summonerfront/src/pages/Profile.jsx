@@ -1,4 +1,4 @@
-import styles from '../styles/Profile.css';
+import styles from '../styles/Profile.module.css';
 
 function Profile() {
     return (

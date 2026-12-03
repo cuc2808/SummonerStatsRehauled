@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LoginApi } from "../services/ApiClient";
-import styles from '../styles/Login.css';
+import styles from '../styles/Login.module.css';
 
 function Login() {
 

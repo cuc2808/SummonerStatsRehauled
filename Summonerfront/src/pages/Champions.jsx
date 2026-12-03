@@ -1,5 +1,3 @@
-import styles from '../styles/Champions.css';
-
 function Champions() {
   return (
     <div className="champions-page">
