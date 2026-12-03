@@ -2,6 +2,7 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
 import { useEffect } from "react";
+import styles from "../styles/BurgerMenu.module.css";
 
 const pageNames = {
     "/": "Overview",
@@ -32,25 +33,47 @@ function BurgerMenu({ location }) {
     }
 
     return (
-            <div className="burger-menu">
-                {location.pathname !== "/login" && location.pathname !== "/register" && (
-                    <button className="burger-button" onClick={toggleBurgerMenu} aria-expanded={isOpen}>
-                        &#9776;
-                    </button>
-                )}
+            <div className={`${styles.burgerMenu} ${isOpen ? styles.open : styles.closed}`}>
+                <div className={styles.menuHeader}>
+                    {isOpen && (
+                        <p className={styles.pageName}>
+                            {pageNames[location.pathname] ?? ""}
+                        </p>
+                    )}
+                    {location.pathname !== "/login" && location.pathname !== "/register" && (
+                        <button
+                            className={styles.burgerButton}
+                            onClick={toggleBurgerMenu}
+                            aria-expanded={isOpen}
+                            aria-label={isOpen ? "Close menu" : "Open menu"}
+                            type="button"
+                        >
+                            <span className={styles.burgerIcon} aria-hidden="true">
+                                <span />
+                                <span />
+                                <span />
+                            </span>
+                        </button>
+                    )}
+                </div>
 
-            {isOpen && (
-                <>
-                    <p>{pageNames[location.pathname] ?? ""}</p>
-                    <nav className="burger-nav-links">
-                        {menuItems[location.pathname]?.map((item, index) => (
-                            <NavLink key={index} to={item.to}>
+                {isOpen && (
+                    <nav className={styles.burgerNavLinks}>
+                        {menuItems[location.pathname]?.map((item) => (
+                            <NavLink
+                                key={item.to}
+                                to={item.to}
+                                className={({ isActive }) =>
+                                    isActive
+                                        ? `${styles.burgerNavLink} ${styles.active}`
+                                        : styles.burgerNavLink
+                                }
+                            >
                                 {item.label}
                             </NavLink>
                         ))}
                     </nav>
-                </>
-            )}
+                )}
             </div>
     );
 }

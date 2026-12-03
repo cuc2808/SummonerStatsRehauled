@@ -1,0 +1,51 @@
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pageLayout {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow-x: clip;
+  padding-left: calc(var(--burger-menu-width) - 2rem);
+}
+
+.main-window {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, calc(100% - 2rem));
+  min-width: 0;
+  margin-inline: auto;
+  padding-top: 2rem;
+}
+
+.layer-container {
+  display: flex;
+  flex: 1;
+  isolation: isolate;
+}
+
+.layer-back {
+  position: absolute;
+  top: var(--layer-back-top, 0);
+  left: var(--layer-back-left, 0);
+  z-index: 0;
+  width: var(--layer-back-width, 100%);
+  height: var(--layer-back-height, 100%);
+  object-fit: contain;
+  opacity: var(--layer-back-opacity, 1);
+  pointer-events: none;
+  -webkit-mask-image: var(--layer-back-mask, none);
+  mask-image: var(--layer-back-mask, none);
+}
+
+.layer-front {
+  position: relative;
+  flex: 1;
+  z-index: 1;
+}

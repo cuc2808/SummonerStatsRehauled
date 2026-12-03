@@ -1,0 +1,42 @@
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+.exampleImage {
+  position: absolute;
+  right: -1.5rem;
+  bottom: 2rem;
+  z-index: 0;
+  width: clamp(300px, 47vw, 580px);
+  max-height: 65%;
+  object-fit: contain;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  .exampleImage {
+    right: -0.75rem;
+    bottom: 1.5rem;
+    width: clamp(180px, 52vw, 300px);
+  }
+}
+
+.registerButton {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-ui);
+  background: var(--accent);
+  color: var(--background);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1.2;
+  text-decoration: none;
+}
