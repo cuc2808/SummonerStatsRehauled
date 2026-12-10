@@ -71,7 +71,6 @@ function ProfileDropdown() {
             {isOpen && (
                 <ul className={styles.dropdownMenu}>
                     <li><NavLink to="/profile">Profile</NavLink></li>
-                    <li><NavLink to="/league-main-account">Main Account</NavLink></li>
                     <li><NavLink to="/settings">Settings</NavLink></li>
                     <li><button type="button" onClick={() => {
                         localStorage.removeItem("user");

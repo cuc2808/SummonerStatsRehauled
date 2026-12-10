@@ -1,12 +1,22 @@
 import styles from "../styles/AccountSearch.module.css";
 import searchIcon from "../assets/icons/search.svg";
+import Background from "../components/Background";
 
 export default function AccountSearch() {
+    const localStorageWallpaper = localStorage.getItem("user") && (localStorage.getItem("user.selectedWallpaper") || "Ahri_0");
+    
     return (
+        <div className={`layer-container ${styles.clipBackground}`}>
+        <div className="layer-back">
+            {localStorageWallpaper && (
+                <Background imageName={localStorageWallpaper} />
+            )}
+        </div>
+        <div className="layer-front">
         <div className={styles.accountSearchPage}>
-            <p className={styles.accountSearchSmallHeading}>SEARCH AND LOOKUP</p>
+            <p className="GoldText">SEARCH AND LOOKUP</p>
             <h1>Looking for your League account?</h1>
-            <p className={styles.searchExample}>Look up your League of Legends account to view your stats and progress.</p>
+            <p className="MutedText">Look up your League of Legends account to view your stats and progress.</p>
             <form className={styles.accountSearchForm}>
                 <img
                     className={styles.accountSearchIcon}
@@ -36,7 +46,9 @@ export default function AccountSearch() {
                     </button>
                 </div>
             </form>
-            <p className={styles.searchExample}>Use your Riot ID + tagline, e.g. Hide On Bush #KR1</p>
+            <p className="MutedText">Use your Riot ID + tagline, e.g. Hide On Bush #KR1</p>
+        </div>
+        </div>
         </div>
     );
 }

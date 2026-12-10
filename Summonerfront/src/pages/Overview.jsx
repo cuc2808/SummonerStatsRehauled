@@ -1,26 +1,26 @@
 import GuestOverview from "./GuestOverview";
+import UserOverview from "./UserOverview";
+import styles from "../styles/Overview.module.css";
+import Background from "../components/Background";
 
 function Overview() {
-  const backgroundUrl =
-    "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg";
+  const defaultWallpaper = "Ahri_0";
+  const selectedWallpaper = localStorage.getItem("user.selectedWallpaper") || defaultWallpaper;
 
   return (
-    <div className="layer-container">
-      <img
-        className="layer-back"
-        src={backgroundUrl}
-        alt=""
-        aria-hidden="true"
-        style={{
-          "--layer-back-width": "70%",
-          "--layer-back-height": "70%",
-          "--layer-back-top": "-5%",
-          "--layer-back-left": "40%",
-          "--layer-back-opacity": "0.5",
-          "--layer-back-mask": "radial-gradient(ellipse at center, #000 30%, transparent 70%)",
-        }}
-      />
-      <GuestOverview />
+    <div className={`layer-container ${styles.clipBackground}`}>
+      {!localStorage.getItem("user") && (
+        <>
+          <Background imageName={defaultWallpaper} />
+          <GuestOverview />
+        </>
+      )}
+      {localStorage.getItem("user") && (
+        <>
+        <Background imageName={selectedWallpaper} />
+        <UserOverview />
+        </>
+      )}
     </div>
   );
 }

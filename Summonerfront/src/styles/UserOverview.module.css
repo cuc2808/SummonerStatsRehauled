@@ -1,0 +1,529 @@
+
+
+.accountSearchSearchHeading {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+
+.accountSearchIcon {
+  grid-area: icon;
+  width: 1.5rem;
+  height: 1.5rem;
+  transform: translate(2px, -2px);
+  pointer-events: none;
+}
+
+.searchContent {
+  grid-area: content;
+  min-width: 0;
+}
+
+.searchInput {
+  min-width: 0;
+}
+
+.searchLabel {
+  margin: 0 0 0.25rem;
+  padding-left: 0.75rem;
+  text-align: left;
+}
+
+.searchInput input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 0.75rem;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.accountSearchForm {
+  display: grid;
+  grid-template-areas: "icon content controls";
+  grid-template-columns: auto minmax(0, 0.8fr) minmax(280px, 1.2fr);
+  align-items: center;
+  column-gap: 0.5rem;
+  width: 100%;
+  padding: 0.50rem;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+  color: var(--text);
+  transition: outline-color 0.2s ease;
+}
+
+.accountSearchForm:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.submitButtonContainer {
+  justify-self: end;
+  grid-area: controls;
+  display: flex;
+  width: 60%;
+  min-width: 0;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 0.80rem;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.submitButtonContainer button {
+  flex: 1;
+  min-width: 0;
+  min-height: 3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding: 0.5rem;
+  background: var(--accent);
+  color: var(--background);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.submitButtonContainer button span:first-child {
+  grid-column: 2;
+  justify-self: center;
+}
+
+.submitButtonContainer button span:last-child {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.submitButtonContainer button:hover,
+.submitButtonContainer button:focus-visible {
+  color: var(--accent-hover);
+}
+
+.submitButtonContainer select {
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  color: var(--text);
+  font: inherit;
+  background: var(--surface-dark);
+  border: none;
+  border-left: 1px solid var(--border);
+  cursor: pointer;
+  
+}
+
+.submitButtonContainer select:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 700px) {
+  .accountSearchForm {
+    grid-template-areas:
+      "icon content"
+      ". controls";
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+}
+
+.accountSearchPage {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profileCard {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  margin-top: 2rem;
+  padding: 0.75rem 1.25rem;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 6px;
+  background: var(--surface-dark);
+  color: var(--text);
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 40%;
+}
+
+.userInfo > div:last-child {
+  min-width: 0;
+}
+
+.userInfo h2,
+.userInfo p {
+  margin: 0;
+}
+
+.userInfo h2 {
+  overflow-wrap: anywhere;
+}
+
+.profileAvatar {
+  display: grid;
+  flex: 0 0 3.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--background);
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-emphasis);
+}
+
+.profileAvatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.accountColumns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.accountColumn {
+  min-width: 0;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--border);
+}
+
+.accountColumn p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.accountColumn p:first-child {
+  margin-bottom: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-emphasis);
+}
+
+.editProfileButton {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: var(--surface-light);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.editProfileButton:hover,
+.editProfileButton:focus-visible {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 850px) {
+  .profileCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .userInfo {
+    max-width: 100%;
+  }
+
+  .accountColumns {
+    grid-column: 1 / -1;
+    gap: 0.75rem;
+  }
+
+  .editProfileButton {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .userInfo,
+  .editProfileButton {
+    grid-column: 1 / -1;
+  }
+
+  .editProfileButton {
+    grid-row: auto;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .accountColumns {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .accountColumn {
+    padding: 0.5rem 0 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+}
+
+.mainAccountCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  min-height: 10rem;
+  padding: 0.75rem 1.25rem;
+  box-sizing: border-box;
+  border: 0.5px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-dark);
+  color: var(--text);
+}
+
+.missingMainCard {
+  border: 2px dashed var(--surface-light);
+}
+
+.missingMainOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--text);
+  text-align: center;
+}
+
+.missingMainOverlay p {
+  margin: 0;
+}
+
+.mainAccountCard > p {
+  margin: 0;
+}
+
+.mainAccountIcon {
+  flex: 0 0 6.5rem;
+  border-radius: 6px;
+  width: 6.5rem;
+  height: 6.5rem;
+  object-fit: contain;
+}
+
+.mainAccountInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 0.1rem;
+  width: calc(50% - 7.5rem);
+  box-sizing: border-box;
+  padding-right: 1rem;
+  border-right: 1px solid var(--border);
+}
+
+.mainAccountRankInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 0.1rem;
+  width: calc(30% - 7.5rem);
+  box-sizing: border-box;
+}
+
+.mainAccountRankInfo:last-child {
+  align-self: flex-end;
+}
+
+.mainAccountRankIcon {
+  flex: 0 0 3rem;
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}
+
+.mainAccountInfoText {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.mainAccountInfoText h3,
+.mainAccountInfoText h4,
+.mainAccountInfoText p {
+  margin: 0.25rem 0;
+}
+
+.mainAccountInfoText h4 {
+    color: var(--text-muted);
+}
+
+.queueType {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.MainAccountButton {
+  background: var(--accent);
+  color: black;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-weight: 400;
+  transition: filter 0.2s;
+}
+
+.MainAccountButton:hover {
+  filter: brightness(1.08);
+}
+
+.MainAccountButton:focus-visible {
+  filter: brightness(1.08);
+}
+
+.trackedAccountsSearchInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.trackedAccountsSearchBar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.trackedAccountsSearchBar select {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.trackedAccountsSearchButton {
+  background: var(--accent);
+  color: black;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-weight: 400;
+  transition: filter 0.2s;
+}
+
+.trackedAccountsSearchButton:hover {
+  filter: brightness(1.08);
+}
+
+.trackedAccountsSearchButton:focus-visible {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 1000px) {
+  .mainAccountCard {
+    flex-wrap: wrap;
+  }
+
+  .mainAccountInfo {
+    flex: 1 1 12rem;
+    width: auto;
+    min-width: 0;
+    border-right: 0;
+  }
+
+  .mainAccountRankInfo,
+  .mainAccountRankInfo:last-child {
+    flex: 1 1 10rem;
+    width: auto;
+    min-width: 0;
+    align-self: stretch;
+  }
+
+  .mainAccountInfoText {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 850px) {
+  .mainAccountCard {
+    display: grid;
+    grid-template-columns: 4.5rem repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    min-height: 0;
+    padding: 0.75rem;
+  }
+
+  .mainAccountIcon {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .mainAccountInfo {
+    grid-column: span 3;
+    padding-right: 0;
+  }
+
+  .mainAccountRankInfo {
+    grid-column: span 2;
+  }
+
+  .MainAccountButton {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 521px) and (max-width: 850px) {
+  .mainAccountInfo {
+    grid-column: span 2;
+  }
+
+  .MainAccountButton {
+    grid-column: 4;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .trackedAccountsSearchBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .trackedAccountsSearchInput {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .MainAccountButton {
+    width: 100%;
+  }
+}

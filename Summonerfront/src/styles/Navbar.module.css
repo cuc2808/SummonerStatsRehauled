@@ -146,23 +146,40 @@
   background: var(--accent);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 850px) {
   .navbar {
-    grid-template-columns: auto 1fr auto;
-    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
     width: 100%;
-    padding: 0 0.75rem;
+    padding: 0.5rem 0.75rem 0;
   }
 
   .logoImg {
-    width: 120px;
+    width: 150px;
   }
 
   .navLinks {
-    gap: 0.65rem;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 0.65rem;
   }
 
   .navLinks a {
-    font-size: 0.8rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+
+  .profileButton {
+    min-width: 0;
+    max-width: 45vw;
+  }
+
+  .profileButton span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

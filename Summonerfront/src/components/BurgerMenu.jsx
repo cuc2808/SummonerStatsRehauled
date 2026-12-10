@@ -6,41 +6,76 @@ import styles from "../styles/BurgerMenu.module.css";
 
 const pageNames = {
     "/": "Overview",
+    "/login": "Login",
+    "/register": "Register",
+    "/main-account": "Main Account",
+    "/account-search": "Account Search",
     "/champions": "Champions",
+    "/champions/tierlist": "Champions Tier List",
     "/leaderboards": "Leaderboards",
     "/community": "Community",
     "/profile": "Profile",
+    "/profile/edit": "Edit profile",
+    "/main-account/edit": "Customize Main",
     "/settings": "Settings",
 };
 
 
 function BurgerMenu({ location }) {
-    const [isOpen, setIsOpen] = useState(true);
+    const [isOpen, setIsOpen] = useState(!window.matchMedia("(max-width: 768px)").matches);
+
+    const handleChange = (event) => {
+        if (event.matches) {
+            setIsOpen(false);
+        }
+    };
+    
+    useEffect(() => {
+        const mediaQuery = window.matchMedia("(max-width: 768px)");
+        mediaQuery.addEventListener("change", handleChange);
+        return () => mediaQuery.removeEventListener("change", handleChange);
+    }, []);
 
     const toggleBurgerMenu = () => {
         setIsOpen(!isOpen);
     };
 
     const menuItems = {
-        "/": [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Tracked Accounts", to: "/tracked-accounts"}],
-        "/champions": [{label: "Champion List", to: "/champions/list"}, {label: "Champion TierList", to: "/champions/tierlist"}],
+        "/": localStorage.getItem("user")
+        ? [
+            { label: "Home", to: "/" },
+            { label: "Main Account", to: "/main-account" },
+            { label: "Account Search", to: "/account-search" },
+        ]
+        : [
+            { label: "Home", to: "/" },
+            { label: "Login", to: "/login" },
+            { label: "Register", to: "/register" },
+        ],
+        "/login": [{ label: "Home", to: "/" }, { label: "Login", to: "/login" }, { label: "Register", to: "/register" }],
+        "/register": [{ label: "Home", to: "/" }, { label: "Login", to: "/login" }, { label: "Register", to: "/register" }],
+        "/champions": [{label: "Champion List", to: "/champions"}, {label: "Champion TierList", to: "/champions/tierlist"}],
+        "/champions/tierlist": [{label: "Champion List", to: "/champions"}, {label: "Champion TierList", to: "/champions/tierlist"}],
         "/leaderboards": [{label: "Challenger Leaderboards", to: "/leaderboards/challenger"}, {label: "Friend Leaderboards", to: "/leaderboards/friends"}, {label: "Your League", to: "/leaderboards/own-league"}],
         "/community": [{label: "Forums", to: "/community/forums"}, {label: "Events", to: "/community/events"}, {label: "Guides", to: "/community/guides"}],
-        "/profile": [{label: "Overview", to: "/profile/overview"}, {label: "Edit Profile", to: "/profile/edit"}, {label: "Account Settings", to: "/profile/settings"}],
-        "/league-main-account": [{label: "Main Account Overview", to: "/league-main-account"}, {label: "Edit Main Account", to: "/league-main-account/edit"}, {label: "Tracked Accounts", to: "/tracked-lol-accounts"}],
-        "/tracked-lol-accounts": [{label: "Main Account Overview", to: "/league-main-account"}, {label: "Edit Main Account", to: "/league-main-account/edit"}, {label: "Tracked Accounts", to: "/tracked-lol-accounts"}],
-        "/settings": [{label: "General Settings", to: "/settings/general"}, {label: "Privacy Settings", to: "/settings/privacy"}],
+        "/profile": [{label: "Profile", to: "/profile"}, {label: "Edit Profile", to: "/profile/edit"}, {label: "Customize Main Account", to: "/main-account/edit"}],
+        "/profile/edit": [{label: "Profile", to: "/profile"}, {label: "Edit Profile", to: "/profile/edit"}, {label: "Customize Main Account", to: "/main-account/edit"}],
+        "/main-account/edit": [{label: "Profile", to: "/profile"}, {label: "Edit Profile", to: "/profile/edit"}, {label: "Customize Main Account", to: "/main-account/edit"}],
+        "/main-account": [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}],
+        "/settings": [{label: "General Settings", to: "/settings"}, {label: "Privacy Settings", to: "/settings/privacy"}],
+        "/account-search": [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}]
     }
 
     return (
-            <div className={`${styles.burgerMenu} ${isOpen ? styles.open : styles.closed}`}>
+            <div className={`${styles.burgerMenu} ${isOpen ? styles.open : styles.closed}`}
+                 data-burger-open={isOpen}
+            >
                 <div className={styles.menuHeader}>
                     {isOpen && (
                         <p className={styles.pageName}>
                             {pageNames[location.pathname] ?? ""}
                         </p>
                     )}
-                    {location.pathname !== "/login" && location.pathname !== "/register" && (
                         <button
                             className={styles.burgerButton}
                             onClick={toggleBurgerMenu}
@@ -54,7 +89,6 @@ function BurgerMenu({ location }) {
                                 <span />
                             </span>
                         </button>
-                    )}
                 </div>
 
                 {isOpen && (
@@ -63,6 +97,7 @@ function BurgerMenu({ location }) {
                             <NavLink
                                 key={item.to}
                                 to={item.to}
+                                end
                                 className={({ isActive }) =>
                                     isActive
                                         ? `${styles.burgerNavLink} ${styles.active}`

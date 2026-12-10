@@ -41,3 +41,14 @@ input::placeholder {
   color: var(--text-muted);
   opacity: 1;
 }
+
+.GoldText {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-emphasis);
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.MutedText {
+  color: var(--text-muted);
+}
