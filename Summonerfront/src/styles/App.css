@@ -1,0 +1,98 @@
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.pageLayout {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow-x: clip;
+  padding-left: var(--burger-menu-width);
+  transition: padding-left 0.25s ease;
+  
+}
+
+@media (max-width: 768px) {
+  .pageLayout {
+    padding-left: 60px;
+  }
+}
+
+.pageLayout:has(> [data-burger-open="false"]) {
+  padding-left: 60px;
+}
+
+.main-window {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 2rem 1rem 0;
+}
+
+.layer-container {
+  position: relative;
+  display: flex;
+  flex: 1;
+  isolation: isolate;
+}
+
+.layer-back {
+  position: absolute;
+  top: var(--layer-back-top, 0);
+  left: var(--layer-back-left, 0);
+  z-index: 0;
+  width: var(--layer-back-width, 100%);
+  height: var(--layer-back-height, 100%);
+  object-fit: contain;
+  opacity: var(--layer-back-opacity, 1);
+  pointer-events: none;
+  -webkit-mask-image: var(--layer-back-mask, none);
+  mask-image: var(--layer-back-mask, none);
+}
+
+.layer-front {
+  position: relative;
+  flex: 1;
+  z-index: 1;
+}
+
+@media (min-width: 1101px) {
+  .layer-container img.layer-back {
+    -webkit-mask-size: var(--layer-back-mask-size, 100% 100%);
+    mask-size: var(--layer-back-mask-size, 100% 100%);
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+}
+
+@media (max-width: 1100px) {
+  .layer-container img.layer-back {
+    top: 0;
+    left: auto;
+    right: 0;
+    width: 85%;
+    height: clamp(240px, 42vh, 360px);
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    object-position: center;
+    transform: none;
+    opacity: max(0, calc(min(var(--layer-back-opacity, 1), 0.6) - 0.1));
+    -webkit-mask-image: linear-gradient(to right, transparent, black 30%, black 85%, transparent),
+      linear-gradient(to bottom, transparent, black 12%, black 70%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 30%, black 85%, transparent),
+      linear-gradient(to bottom, transparent, black 12%, black 70%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}

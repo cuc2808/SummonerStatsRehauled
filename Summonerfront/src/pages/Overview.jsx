@@ -1,23 +1,28 @@
-import styles from '../styles/Overview.module.css';
-import searchIcon from "../assets/icons/search.svg";
+import GuestOverview from "./GuestOverview";
+import UserOverview from "./UserOverview";
+import styles from "../styles/Overview.module.css";
+import Background from "../components/Background";
 
 function Overview() {
-    return <>
-        <div className="overview-page">
-            <h1>Overview</h1>
-            <p>Welcome {localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")).username : "Guest"}!</p>
-            <p>This is the Overview page.</p>A
-            <br />
-            <p>Search for a summoner by entering their name and tag in the format "name#tag".</p>
-            <form onSubmit={handleSubmit} className="search-form">
-                <input type="text" placeholder="name#tag" />
-                <button type="submit" className={styles.searchButton}>
-                    <img src={searchIcon} alt="Search" />
-                </button>
-            </form>
+  const defaultWallpaper = "Ahri_0";
+  const selectedWallpaper = localStorage.getItem("user.selectedWallpaper") || defaultWallpaper;
 
-        </div>  
-    </>
+  return (
+    <div className={`layer-container ${styles.clipBackground}`}>
+      {!localStorage.getItem("user") && (
+        <>
+          <Background imageName={defaultWallpaper} />
+          <GuestOverview />
+        </>
+      )}
+      {localStorage.getItem("user") && (
+        <>
+        <Background imageName={selectedWallpaper} />
+        <UserOverview />
+        </>
+      )}
+    </div>
+  );
 }
 
 export default Overview;

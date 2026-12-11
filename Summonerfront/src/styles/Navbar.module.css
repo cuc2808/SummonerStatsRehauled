@@ -1,0 +1,185 @@
+.navbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 0 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid rgb(255 255 255 / 10%);
+  
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+}
+
+.logoImg {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+
+.navLinks a,
+.loginLink,
+.profileButton {
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--font-weight-ui);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.navLinks a {
+  position: relative;
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  font-weight: var(--font-weight-body);
+}
+
+.navLinks a:hover,
+.loginLink:hover,
+.profileButton:hover {
+  color: var(--accent);
+}
+
+.navLinks a[aria-current="page"] {
+  color: var(--accent);
+}
+
+.navLinks a[aria-current="page"]::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 3px 3px 0 0;
+  content: "";
+}
+
+.navAccount {
+  justify-self: end;
+}
+
+.loginLink {
+  display: inline-block;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+
+.profileDropdown {
+  position: relative;
+}
+
+.profileButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  min-width: 180px;
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-ui);
+  background: var(--surface-light);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.profileIcon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 10;
+  min-width: 180px;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  background: var(--surface-dark);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+}
+
+.dropdownMenu a,
+.dropdownMenu button {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  box-sizing: border-box;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--font-weight-ui);
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.dropdownMenu a:hover,
+.dropdownMenu button:hover {
+  color: var(--background);
+  background: var(--accent);
+}
+
+@media (max-width: 850px) {
+  .navbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem 0;
+  }
+
+  .logoImg {
+    width: 150px;
+  }
+
+  .navLinks {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 0.65rem;
+  }
+
+  .navLinks a {
+    min-height: 44px;
+    font-size: 0.875rem;
+  }
+
+  .profileButton {
+    min-width: 0;
+    max-width: 45vw;
+  }
+
+  .profileButton span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -21,3 +21,13 @@ export async function LoginApi(username, password) {
         localStorage.setItem("user", JSON.stringify(userdata));
     return response;
 }
+
+export function findAccountApi(summonerName, summonerTag, summonerRegion, signal) {
+    const params = new URLSearchParams({
+        gameName: summonerName,
+        tagLine: summonerTag,
+        region: summonerRegion
+    });
+
+    return fetch(`http://localhost:7070/account/find?${params}`, { signal });
+}

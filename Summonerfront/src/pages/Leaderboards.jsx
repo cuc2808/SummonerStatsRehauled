@@ -1,5 +1,3 @@
-
-
 function Leaderboards() {
     return (
         <div className="leaderboards-page">

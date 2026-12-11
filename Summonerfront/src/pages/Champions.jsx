@@ -1,5 +1,3 @@
-
-
 function Champions() {
   return (
     <div className="champions-page">

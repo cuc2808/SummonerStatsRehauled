@@ -9,11 +9,13 @@ const location = useLocation();
         <>
             <Navbar/>
 
-            <BurgerMenu location={ location }/>
-
-                <div className="main-window">
+            <div className="pageLayout">
+                <BurgerMenu location={ location }/>
+                <main className="main-window">
                     <Outlet />
-                </div>
+                </main>
+            </div>
+
 
             <footer>This is a footer</footer>
         </>

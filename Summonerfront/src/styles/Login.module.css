@@ -1,0 +1,84 @@
+.background img {
+    width: 100%;
+    max-width: 1200px;
+    height: auto;
+    max-height: none;
+
+    left: 55%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+.loginForm {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    background: var(--surface);
+    max-width: 300px;
+    border-radius: 8px;
+    border: 1px solid var(--surface-light);
+    padding: 16px;
+}
+
+.loginForm input {
+    min-width: 0;
+    margin-bottom: 12px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-light);
+}
+
+.inputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.inputGroup h3 {
+    margin: 0;
+}
+
+button {
+    padding: 8px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    background: var(--accent);
+    cursor: pointer;
+    color: var(--surface-dark);
+    margin-bottom: 0px;
+}
+
+.loginForm a {
+    color: var(--accent);
+    text-decoration: none;
+}
+.loginForm a:hover {
+    text-decoration: underline;
+}
+
+
+@media (max-width: 1100px) {
+  .clipBackground {
+    overflow-x: visible;
+  }
+
+  .clipBackground :global(.layer-front) h1 {
+    text-align: center;
+  }
+
+  .clipBackground .background img:global(.layer-back) {
+    left: auto;
+    right: 0;
+    width: 100%;
+  }
+
+  .loginForm {
+      margin-inline: auto;
+  }
+}
+

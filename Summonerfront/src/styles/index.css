@@ -1,4 +1,54 @@
 :root {
-  --surface: #ffffff;
-  --text: #182d3d;
+  --font-weight-body: 300;
+  --font-weight-ui: 400;
+  --font-weight-emphasis: 500;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0D131C;
+  --surface-dark: #151f2b;
+  --surface-light: #1B2735;
+  --background: #090C11;
+  --text: #e8eef3;
+  --text-muted: #94a3b8;
+  --accent-muted: #25271f;
+  --accent: #d9b575;
+  --border: #344250;
+  --burger-menu-width: 240px;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: "Inter", sans-serif;
+  font-weight: var(--font-weight-body);
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button {
+  font-weight: var(--font-weight-ui);
+}
+
+input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.GoldText {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-emphasis);
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.MutedText {
+  color: var(--text-muted);
 }
