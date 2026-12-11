@@ -78,7 +78,7 @@ export default function AccountPage() {
     }, [summonerName, summonerTag, summonerRegion, pathname]);
 
     if (error) return <p>{error}</p>;
-    if (!account) return <p>Henter konto...</p>;
+    if (!account) return <p>Loading account...</p>;
 
     const identity = account.accountIdentity;
     const accountState = account.accountState;
