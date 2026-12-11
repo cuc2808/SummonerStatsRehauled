@@ -1,4 +1,5 @@
 import './styles/App.css'
+import AccountPage from "./pages/AccountPage";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Overview from "./pages/Overview";
 import Champions from "./pages/Champions";
@@ -27,6 +28,7 @@ function App() {
             <Route path="/main-account" element={<MainAccount />} />
             <Route path="/main-account/edit" element={<MainAccountEdit />} />
             <Route path="/account-search" element={<AccountSearch />} />
+            <Route path="/account/:summonerName/:summonerTag/:summonerRegion" element={<AccountPage />} />
             <Route path="/champions" element={<Champions />} />
             <Route path="/champions/tierlist" element={<ChampionsTierList />} />
             <Route path="/leaderboards" element={<Leaderboards />} />
@@ -36,6 +38,7 @@ function App() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="*" element={<h1>404 – Siden blev ikke fundet</h1>} />
           </Route>
         </Routes>
       </BrowserRouter>

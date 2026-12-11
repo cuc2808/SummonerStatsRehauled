@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import RegionOptions from "../components/RegionOptions";
 import styles from "../styles/UserOverview.module.css";
 
 export default function UserOverview() {
@@ -217,11 +218,7 @@ export default function UserOverview() {
             className={styles.trackedAccountsSearchInput}
           />
           <select id="region" name="region" aria-label="Region">
-            <option value="na">NA</option>
-            <option value="euw">EUW</option>
-            <option value="eune">EUNE</option>
-            <option value="kr">KR</option>
-            <option value="jp">JP</option>
+            <RegionOptions />
           </select>
           <button type="submit" className={styles.trackedAccountsSearchButton}>
             Search

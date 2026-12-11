@@ -1,5 +1,5 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { matchPath, NavLink } from "react-router-dom";
 import { useState } from "react";
 import { useEffect } from "react";
 import styles from "../styles/BurgerMenu.module.css";
@@ -63,8 +63,22 @@ function BurgerMenu({ location }) {
         "/main-account/edit": [{label: "Profile", to: "/profile"}, {label: "Edit Profile", to: "/profile/edit"}, {label: "Customize Main Account", to: "/main-account/edit"}],
         "/main-account": [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}],
         "/settings": [{label: "General Settings", to: "/settings"}, {label: "Privacy Settings", to: "/settings/privacy"}],
-        "/account-search": [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}]
+        "/account-search": [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}],
     }
+
+    const isAccountPage = matchPath(
+        "/account/:summonerName/:summonerTag/:summonerRegion",
+        location.pathname
+    );
+    const recentSearch = ["/", "/main-account", "/account-search"].includes(location.pathname)
+        && localStorage.getItem("recentSearch");
+    if (recentSearch) {
+        menuItems[location.pathname].push({label: "Recent Search", to: recentSearch});
+    }
+
+    const currentMenuItems = isAccountPage
+        ? [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}, {label: "Recent Search", to: location.pathname}]
+        : menuItems[location.pathname];
 
     return (
             <div className={`${styles.burgerMenu} ${isOpen ? styles.open : styles.closed}`}
@@ -73,7 +87,7 @@ function BurgerMenu({ location }) {
                 <div className={styles.menuHeader}>
                     {isOpen && (
                         <p className={styles.pageName}>
-                            {pageNames[location.pathname] ?? ""}
+                            {isAccountPage ? "Recent Search" : (pageNames[location.pathname] ?? "")}
                         </p>
                     )}
                         <button
@@ -93,7 +107,7 @@ function BurgerMenu({ location }) {
 
                 {isOpen && (
                     <nav className={styles.burgerNavLinks}>
-                        {menuItems[location.pathname]?.map((item) => (
+                        {currentMenuItems?.map((item) => (
                             <NavLink
                                 key={item.to}
                                 to={item.to}
