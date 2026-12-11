@@ -1,0 +1,179 @@
+.page {
+  min-width: 0;
+  padding-bottom: 2rem;
+  overflow-wrap: anywhere;
+}
+
+.profile,
+.card,
+.statistic,
+.match,
+.details {
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.profile > div {
+  min-width: 0;
+}
+
+.profile h1,
+.profile p {
+  margin: 0 0 0.4rem;
+}
+
+.profile p:last-child {
+  margin-bottom: 0;
+}
+
+.profileIcon {
+  flex: 0 0 5.5rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 6px;
+}
+
+.section {
+  margin-top: 2rem;
+}
+
+.section h2 {
+  margin: 0 0 1rem;
+}
+
+.rankGrid,
+.statistics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+
+.card,
+.statistic {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.card h3,
+.card p {
+  margin: 0 0 0.5rem;
+}
+
+.card h3,
+.statistic dt {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.rank,
+.statistic dd {
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-emphasis);
+}
+
+.flags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+}
+
+.flags dt {
+  color: var(--text-muted);
+}
+
+.flags dd,
+.statistic dd {
+  margin: 0.2rem 0 0;
+}
+
+.statistics {
+  margin: 0;
+}
+
+.matches {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.match h3,
+.match p {
+  margin: 0 0 0.3rem;
+}
+
+.match p:last-child {
+  margin-bottom: 0;
+}
+
+.victory {
+  color: #80d5aa;
+}
+
+.defeat {
+  color: #f19999;
+}
+
+.kda {
+  font-size: 1.1rem;
+  font-weight: var(--font-weight-emphasis);
+}
+
+.details {
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+.details summary {
+  cursor: pointer;
+  font-weight: var(--font-weight-emphasis);
+}
+
+.details pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 700px) {
+  .profile {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .profileIcon {
+    flex-basis: 4rem;
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .match {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .match > div:last-child {
+    grid-column: 1 / -1;
+  }
+}

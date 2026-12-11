@@ -1,6 +1,36 @@
 import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { findAccountApi } from "../services/ApiClient";
+import styles from "../styles/AccountPage.module.css";
+
+const winrateLabels = [
+    ["soloDuoWinrate", "Solo/Duo"],
+    ["flexWinrate", "Flex"],
+    ["ranked5Winrate", "Ranked 5v5"],
+    ["normalWinrate", "Normal"],
+    ["overallWinrate", "Overall"],
+];
+
+function formatDate(timestamp) {
+    if (!Number.isFinite(timestamp) || Number.isNaN(new Date(timestamp).getTime())) {
+        return "Not available";
+    }
+    return new Date(timestamp).toLocaleString();
+}
+
+function formatDuration(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "Not available";
+    const minutes = Math.floor(seconds / 60);
+    return `${minutes}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+}
+
+function formatWinrate(value) {
+    return Number.isFinite(value) ? `${value.toFixed(2)}%` : "Not available";
+}
+
+function formatFlag(value) {
+    return typeof value === "boolean" ? (value ? "Yes" : "No") : "Not available";
+}
 
 export default function AccountPage() {
     const { summonerName, summonerTag, summonerRegion } = useParams();
@@ -20,10 +50,10 @@ export default function AccountPage() {
                 );
 
                 if (response.status === 404) {
-                    throw new Error("Kontoen blev ikke fundet.");
+                    throw new Error("Account not found.");
                 }
                 if (!response.ok) {
-                    throw new Error("Kunne ikke hente kontoen.");
+                    throw new Error("Could not fetch the account.");
                 }
 
                 const data = await response.json();
@@ -50,15 +80,123 @@ export default function AccountPage() {
     if (error) return <p>{error}</p>;
     if (!account) return <p>Henter konto...</p>;
 
+    const identity = account.accountIdentity;
+    const accountState = account.accountState;
+    const entries = account.accountEntries;
+    const matches = account.matchHistory;
+    const matchIds = account.matchHistoryIds;
+    const statistics = account.accountStatisticsDTO;
+
     return (
-        <div>
-            <h1>
-                {account.accountIdentity.gameName}#
-                {account.accountIdentity.tagLine}
-            </h1>
-            <p>Region: {account.accountIdentity.region}</p>
-            <p>Level: {account.accountState?.summonerLevel}</p>
-            <img src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/${account.accountState.profileIconId}.png`} alt="Profile Icon" />
+        <div className={styles.page}>
+            <header className={styles.profile}>
+                {accountState?.profileIconId != null && (
+                    <img
+                        className={styles.profileIcon}
+                        src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/${accountState.profileIconId}.png`}
+                        alt=""
+                    />
+                )}
+                <div>
+                    <p className="GoldText">ACCOUNT OVERVIEW</p>
+                    <h1>
+                        {identity ? `${identity.gameName}#${identity.tagLine}` : "Account identity unavailable"}
+                    </h1>
+                    <p className="MutedText">
+                        Region: {identity?.region ?? "Not available"} · Level: {accountState?.summonerLevel ?? "Not available"}
+                    </p>
+                    <p className="MutedText">Profile updated: {formatDate(accountState?.revisionDate)}</p>
+                </div>
+            </header>
+
+            <section className={styles.section} aria-labelledby="ranked-heading">
+                <h2 id="ranked-heading">Ranked</h2>
+                {Array.isArray(entries) && entries.length > 0 ? (
+                    <div className={styles.rankGrid}>
+                        {entries.map((entry, index) => (
+                            <article className={styles.card} key={entry.id ?? `${entry.queueType}-${index}`}>
+                                <h3>{entry.queueType?.replaceAll("_", " ") ?? "Queue unavailable"}</h3>
+                                <p className={styles.rank}>
+                                    {entry.tier ?? "Unranked"} {entry.rank ?? ""}
+                                </p>
+                                <p>{entry.leaguePoints ?? "Not available"} LP</p>
+                                <p>{entry.wins ?? "?"} wins · {entry.losses ?? "?"} losses</p>
+                                <dl className={styles.flags}>
+                                    <div><dt>Hot streak</dt><dd>{formatFlag(entry.hotStreak)}</dd></div>
+                                    <div><dt>Veteran</dt><dd>{formatFlag(entry.veteran)}</dd></div>
+                                    <div><dt>Fresh blood</dt><dd>{formatFlag(entry.freshBlood)}</dd></div>
+                                    <div><dt>Inactive</dt><dd>{formatFlag(entry.inactive)}</dd></div>
+                                </dl>
+                            </article>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="MutedText">
+                        {Array.isArray(entries) ? "No ranked entries found." : "Ranked information is not available."}
+                    </p>
+                )}
+            </section>
+
+            <section className={styles.section} aria-labelledby="statistics-heading">
+                <h2 id="statistics-heading">Win rates</h2>
+                {statistics ? (
+                    <dl className={styles.statistics}>
+                        {winrateLabels.map(([key, label]) => (
+                            <div className={styles.statistic} key={key}>
+                                <dt>{label}</dt>
+                                <dd>{formatWinrate(statistics[key])}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                ) : <p className="MutedText">Win rates are not available.</p>}
+            </section>
+
+            <section className={styles.section} aria-labelledby="matches-heading">
+                <h2 id="matches-heading">Match history</h2>
+                {Array.isArray(matches) && matches.length > 0 ? (
+                    <ul className={styles.matches}>
+                        {[...matches]
+                            .sort((a, b) => (b.gameCreation ?? 0) - (a.gameCreation ?? 0))
+                            .map((match, index) => (
+                                <li className={styles.match} key={match.matchId ?? index}>
+                                    <div>
+                                        <p className={match.win === true ? styles.victory : match.win === false ? styles.defeat : undefined}>
+                                            {match.win === true ? "Victory" : match.win === false ? "Defeat" : "Result unavailable"}
+                                        </p>
+                                        <h3>{match.championId ?? "Champion unavailable"}</h3>
+                                        <p className="MutedText">{formatDate(match.gameCreation)}</p>
+                                    </div>
+                                    <div>
+                                        <p className={styles.kda}>
+                                            {match.kills ?? "?"} / {match.deaths ?? "?"} / {match.assists ?? "?"}
+                                        </p>
+                                        <p className="MutedText">Kills / Deaths / Assists</p>
+                                    </div>
+                                    <div>
+                                        <p>Duration: {formatDuration(match.gameDuration)}</p>
+                                        <p className="MutedText">Region: {match.region ?? "Not available"}</p>
+                                        <p className="MutedText">Match ID: {match.matchId ?? "Not available"}</p>
+                                    </div>
+                                </li>
+                            ))}
+                    </ul>
+                ) : (
+                    <p className="MutedText">
+                        {Array.isArray(matches) ? "No matches found." : "Match history is not available."}
+                    </p>
+                )}
+            </section>
+
+            <details className={styles.details}>
+                <summary>Match history IDs ({Array.isArray(matchIds) ? matchIds.length : "unavailable"})</summary>
+                {Array.isArray(matchIds) ? (
+                    matchIds.length > 0 ? <ul>{matchIds.map((id) => <li key={id}>{id}</li>)}</ul> : <p>No match IDs found.</p>
+                ) : <p>Match IDs are not available.</p>}
+            </details>
+            <details className={styles.details}>
+                <summary>Complete account data (JSON)</summary>
+                <pre>{JSON.stringify(account, null, 2)}</pre>
+            </details>
         </div>
     );
 }
