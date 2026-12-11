@@ -7,7 +7,7 @@ import jakarta.persistence.EntityManagerFactory;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class ChampionDAO implements IDAO<Champion> {
+public class ChampionDAO implements IDAO<Champion, String> {
 
     private final EntityManagerFactory emf;
 
