@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.Set;
 import static app.config.HibernateConfig.emf;
 
-public class AccountIdentityDAO implements IDAO<AccountIdentity> {
+public class AccountIdentityDAO implements IDAO<AccountIdentity, String> {
 
     @Override
     public AccountIdentity save(AccountIdentity accountIdentity) {

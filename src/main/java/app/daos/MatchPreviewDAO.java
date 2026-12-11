@@ -1,15 +1,15 @@
 package app.daos;
 
 import app.entities.MatchPreview;
+import app.entities.MatchPreviewId;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
 
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static app.config.HibernateConfig.emf;
 
-public class MatchPreviewDAO implements IDAO<MatchPreview> {
+public class MatchPreviewDAO implements IDAO<MatchPreview, MatchPreviewId> {
 
     @Override
     public MatchPreview save(MatchPreview matchPreview) {
@@ -32,9 +32,9 @@ public class MatchPreviewDAO implements IDAO<MatchPreview> {
     }
 
     @Override
-    public MatchPreview getByID(String matchId) {
+    public MatchPreview getByID(MatchPreviewId id) {
         try (EntityManager em = emf.createEntityManager()) {
-            return em.find(MatchPreview.class, matchId);
+            return em.find(MatchPreview.class, id);
         }
     }
 

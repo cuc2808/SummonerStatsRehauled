@@ -8,7 +8,7 @@ import java.util.HashSet;
 import java.util.Set;
 import static app.config.HibernateConfig.emf;
 
-public class AccountEntriesDAO implements IDAO<AccountEntries> {
+public class AccountEntriesDAO implements IDAO<AccountEntries, String> {
 
     @Override
     public AccountEntries save(AccountEntries accountEntries) {

@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import static app.config.HibernateConfig.emf;
 
-public class AccountStateDAO implements IDAO<AccountState> {
+public class AccountStateDAO implements IDAO<AccountState, String> {
 
     @Override
     public AccountState save(AccountState accountState) {
