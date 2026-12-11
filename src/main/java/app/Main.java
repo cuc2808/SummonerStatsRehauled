@@ -1,6 +1,7 @@
 package app;
 
 import app.config.ApplicationConfig;
+import app.controllers.ChampionController;
 import app.daos.UserDAO;
 import app.entities.Role;
 import app.entities.User;
@@ -13,6 +14,7 @@ public class Main {
         //APPLICATION SETUP
         ApplicationConfig app = new ApplicationConfig();
         app.appStart();
+        new ChampionController().updateChampions();
 
         UserDAO userDAO = new UserDAO();
         userDAO.createUser("admin28cuc8peter", "gabriellugter123");

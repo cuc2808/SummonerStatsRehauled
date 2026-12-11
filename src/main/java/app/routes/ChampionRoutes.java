@@ -1,7 +1,6 @@
 package app.routes;
 
 import app.controllers.ChampionController;
-import io.javalin.apibuilder.EndpointGroup;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.apibuilder.EndpointGroup;
 
@@ -18,6 +17,7 @@ public class ChampionRoutes {
     public EndpointGroup getChampionRoutes() {
         return () -> {
             path("/champion", () -> {
+                get(championController::getChampions, SecurityRoutes.Role.ANYONE);
                 get("/test", ctx->ctx.json(jsonMapper.createObjectNode().put("msg",  "Hello from Admin")), SecurityRoutes.Role.ADMIN);
                 post("/update", championController::updateChampions, SecurityRoutes.Role.ADMIN);
             });

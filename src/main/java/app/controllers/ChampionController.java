@@ -23,7 +23,15 @@ public class ChampionController {
     ChampionDAO championDAO = new ChampionDAO(emf);
 
 
+    public void getChampions(Context ctx) {
+        ctx.status(HttpStatus.OK).json(championDAO.get());
+    }
+
     public void updateChampions (Context ctx) {
+        ctx.status(HttpStatus.OK).json(updateChampions());
+    }
+
+    public Set<Champion> updateChampions() {
         List<String> championIds = riotApiClient.getAllChampionIdWithJackson();
 
         for (String championId : championIds) {
@@ -35,7 +43,6 @@ public class ChampionController {
         Set<Champion> champions = championDAO.get();
 
         logger.info("All Champions successfully updated!");
-        ctx.status(HttpStatus.OK);
-        ctx.json(champions);
+        return champions;
     }
 }

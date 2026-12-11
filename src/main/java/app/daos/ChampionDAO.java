@@ -4,6 +4,7 @@ import app.entities.Champion;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -31,7 +32,7 @@ public class ChampionDAO implements IDAO<Champion, String> {
             return em.createQuery(
                     "SELECT c FROM Champion c ORDER by c.name asc",
                     Champion.class
-            ).getResultStream().collect(Collectors.toSet());
+            ).getResultStream().collect(Collectors.toCollection(LinkedHashSet::new));
         }
     }
 
