@@ -32,7 +32,7 @@
     width: 180px;
     height: 170px;
     z-index: 10;
-    transition-delay: 1.5s;
+    transition-delay: 0.2s;
 }
 
 .champIcon {
@@ -58,7 +58,7 @@
 
 .champCard:hover .champInfo {
     opacity: 1;
-    transition-delay: 1.8s;
+    transition-delay: 0.4s;
 }
 
 .champInfo h3 {
