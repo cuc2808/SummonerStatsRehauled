@@ -31,3 +31,7 @@ export function findAccountApi(summonerName, summonerTag, summonerRegion, signal
 
     return fetch(`http://localhost:7070/account/find?${params}`, { signal });
 }
+
+export function getChampions(signal) {
+    return fetch("http://localhost:7070/champion", { signal });
+}
