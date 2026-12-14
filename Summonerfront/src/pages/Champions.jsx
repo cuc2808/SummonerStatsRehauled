@@ -37,29 +37,24 @@ function Champions() {
     return () => controller.abort();
     }, []);
 
-    return (
+        return (
         <div className={styles.champContainer}>
-            {error && <p>{error}</p>}
+        {   error && <p>{error}</p>}
 
-            {champions ?.map (champion => (
-                <div key={champion.id} className={styles.champWrapper}>
-                <div
-                    className={styles.champCard}
-                >
+            {champions?.map(champion => (
+                <div key={champion.id} className={styles.champCard}>
                     <img
                         src={`https://ddragon.leagueoflegends.com/cdn/14.24.1/img/champion/${champion.id}.png`}
                         alt={champion.name}
                         className={styles.champIcon}
                     />
 
-                <div className={styles.champInfo}>
-                    <h3>{champion.name}</h3>
-                    <p>{champion.title}</p>
+                    <div className={styles.champInfo}>
+                        <h3>{champion.name}</h3>
+                        <p>{champion.title}</p>
+                    </div>
                 </div>
-                </div>
-            </div>
             ))}
-            
         </div>
     );
 }
