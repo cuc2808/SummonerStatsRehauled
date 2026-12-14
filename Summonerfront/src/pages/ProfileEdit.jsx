@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ProfileContext, profileIconUrl } from "../components/ProfileContext";
 import userIcon from "../assets/icons/user.svg";
 import styles from "../styles/Profile.module.css";
+import SplashPicker from "../components/SplashPicker";
 
 const iconIds = Array.from({ length: 30 }, (_, index) => String(index));
 
@@ -20,7 +21,10 @@ export default function EditProfile() {
             ) : error ? (
                 <p role="alert">{error}</p>
             ) : profile && (
-                <ProfileForm profile={profile} saveProfile={saveProfile} />
+                <>
+                    <ProfileForm profile={profile} saveProfile={saveProfile} />
+                    <SplashPicker />
+                </>
             )}
         </div>
     );

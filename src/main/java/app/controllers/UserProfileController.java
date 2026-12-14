@@ -40,6 +40,7 @@ public class UserProfileController {
         var body = read(ctx, MainAccountSelection.class);
         ctx.json(dao.setMainAccount(username(ctx), required(body == null ? null : body.puuid(), "puuid")));
     }
+    public void clearMainAccount(Context ctx) { ctx.json(dao.clearMainAccount(username(ctx))); }
     public void track(Context ctx) {
         var body = read(ctx, AccountSearchDTO.class);
         ctx.json(dao.track(username(ctx), account(body)).trackedAccounts());

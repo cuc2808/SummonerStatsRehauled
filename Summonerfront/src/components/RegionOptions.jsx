@@ -16,8 +16,11 @@ const regions = [
   { label: "VN", value: "VN2" },
 ];
 
-export default function RegionOptions() {
-  return regions.map(({ label, value }) => (
+export default function RegionOptions({ extraRegion }) {
+  const options = extraRegion && !regions.some(({ value }) => value === extraRegion)
+    ? [{ label: extraRegion, value: extraRegion }, ...regions]
+    : regions;
+  return options.map(({ label, value }) => (
     <option key={value} value={value}>{label}</option>
   ));
 }

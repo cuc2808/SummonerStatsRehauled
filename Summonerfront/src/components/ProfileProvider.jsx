@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getUserProfile, updateUserProfile, setMainAccount, trackAccount } from "../services/ProfileApi";
+import { getUserProfile, updateUserProfile, setMainAccount, removeMainAccount, trackAccount, getSplashPreference, setSplashPreference } from "../services/ProfileApi";
 import { ProfileContext } from "./ProfileContext";
 
 export default function ProfileProvider({ children }) {
@@ -7,6 +7,9 @@ export default function ProfileProvider({ children }) {
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(Boolean(user?.token));
     const [error, setError] = useState("");
+    const [splash, setSplash] = useState(null);
+    const [splashLoading, setSplashLoading] = useState(Boolean(user?.token));
+    const [splashError, setSplashError] = useState("");
 
     useEffect(() => {
         if (!user?.token) return;
@@ -18,6 +21,22 @@ export default function ProfileProvider({ children }) {
             })
             .finally(() => {
                 if (!controller.signal.aborted) setLoading(false);
+            });
+        return () => controller.abort();
+    }, [user]);
+
+    useEffect(() => {
+        if (!user?.token) return;
+        const controller = new AbortController();
+        getSplashPreference(user.token, controller.signal)
+            .then(({ skin }) => {
+                if (!controller.signal.aborted) setSplash(skin);
+            })
+            .catch((err) => {
+                if (!controller.signal.aborted) setSplashError(err.message);
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setSplashLoading(false);
             });
         return () => controller.abort();
     }, [user]);
@@ -38,8 +57,20 @@ export default function ProfileProvider({ children }) {
         setProfile((current) => ({ ...current, trackedAccounts }));
     }
 
+    async function clearMainAccount() {
+        const saved = await removeMainAccount(user.token);
+        setProfile(saved);
+    }
+
+    async function saveSplash(skinId) {
+        const { skin } = await setSplashPreference(user.token, skinId);
+        setSplash(skin);
+        setProfile((current) => current && { ...current, selectedSplashSkinId: skin.id });
+        setSplashError("");
+    }
+
     return (
-        <ProfileContext.Provider value={{ user, profile, loading, error, saveProfile, saveMainAccount, saveTrackedAccount }}>
+        <ProfileContext.Provider value={{ user, profile, loading, error, saveProfile, saveMainAccount, clearMainAccount, saveTrackedAccount, splash, splashLoading, splashError, saveSplash }}>
             {children}
         </ProfileContext.Provider>
     );

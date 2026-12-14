@@ -46,17 +46,33 @@ function mostPlayedChampion(matchHistory) {
         ?? "Heimerdinger";
 }
 
-export default function AccountPage() {
-    const { summonerName, summonerTag, summonerRegion } = useParams();
+export default function AccountPage({ mainAccount, mainAccountPuuid, mainSplash }) {
+    const params = useParams();
     const { pathname } = useLocation();
+    const summonerName = mainAccount?.gameName ?? params.summonerName;
+    const summonerTag = mainAccount?.tagLine ?? params.summonerTag;
+    const summonerRegion = mainAccount?.region ?? params.summonerRegion;
+    const recentSearchPath = mainAccount ? null : pathname;
+
+    return (
+        <AccountContent
+            key={JSON.stringify([summonerName, summonerTag, summonerRegion, mainAccountPuuid, recentSearchPath])}
+            summonerName={summonerName}
+            summonerTag={summonerTag}
+            summonerRegion={summonerRegion}
+            recentSearchPath={recentSearchPath}
+            expectedPuuid={mainAccountPuuid}
+            mainSplash={mainSplash}
+        />
+    );
+}
+
+function AccountContent({ summonerName, summonerTag, summonerRegion, recentSearchPath, expectedPuuid, mainSplash }) {
     const [account, setAccount] = useState(null);
     const [error, setError] = useState("");
 
     useEffect(() => {
         const controller = new AbortController();
-        setAccount(null);
-        setError("");
-
         async function loadAccount() {
             try {
                 const response = await findAccountApi(
@@ -71,17 +87,22 @@ export default function AccountPage() {
                 }
 
                 const data = await response.json();
+                if (expectedPuuid && data.accountIdentity?.puuid !== expectedPuuid) {
+                    throw new Error("The returned account does not match your main account.");
+                }
                 if (!controller.signal.aborted) {
                     setAccount(data);
-                    try {
-                        localStorage.setItem("recentSearch", pathname);
-                    } catch (error) {
-                        if (!(error instanceof DOMException)) throw error;
-                        console.error("Could not save recent search:", error);
+                    if (recentSearchPath) {
+                        try {
+                            localStorage.setItem("recentSearch", recentSearchPath);
+                        } catch (error) {
+                            if (!(error instanceof DOMException)) throw error;
+                            console.error("Could not save recent search:", error);
+                        }
                     }
                 }
             } catch (error) {
-                if (error.name !== "AbortError") {
+                if (!controller.signal.aborted) {
                     setError(error.message);
                 }
             }
@@ -89,9 +110,9 @@ export default function AccountPage() {
 
         loadAccount();
         return () => controller.abort();
-    }, [summonerName, summonerTag, summonerRegion, pathname]);
+    }, [summonerName, summonerTag, summonerRegion, recentSearchPath, expectedPuuid]);
 
-    if (error) return <p>{error}</p>;
+    if (error) return <p role="alert">{error}</p>;
     if (!account) return <p>Loading account...</p>;
 
     const identity = account.accountIdentity;
@@ -100,7 +121,9 @@ export default function AccountPage() {
     const matches = account.matchHistory;
     const matchIds = account.matchHistoryIds;
     const statistics = account.accountStatisticsDTO;
-    const backgroundChampion = `${mostPlayedChampion(matches)}_0`;
+    const backgroundChampion = expectedPuuid && mainSplash
+        ? `${mainSplash.championId}_${mainSplash.num}`
+        : `${mostPlayedChampion(matches)}_0`;
 
     const availableWinrates = statistics && Array.isArray(entries)
         ? winrateLabels.filter(([key, , queueType]) =>
@@ -139,7 +162,7 @@ export default function AccountPage() {
                     />
                 )}
                 <div>
-                    <p className="GoldText">ACCOUNT OVERVIEW</p>
+                    <p className="GoldText">{expectedPuuid ? "MAIN ACCOUNT" : "ACCOUNT OVERVIEW"}</p>
                     <h1>
                         {identity ? `${identity.gameName}#${identity.tagLine}` : "Account identity unavailable"}
                     </h1>

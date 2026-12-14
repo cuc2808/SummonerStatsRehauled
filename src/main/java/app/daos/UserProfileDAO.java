@@ -49,6 +49,10 @@ public class UserProfileDAO {
         });
     }
 
+    public UserProfileDTO clearMainAccount(String username) {
+        return change(username, (user, em) -> user.setMainAccountPuuid(null));
+    }
+
     private UserProfileDTO change(String username, BiConsumer<User, EntityManager> update) {
         try (var em = emf.createEntityManager()) {
             var tx = em.getTransaction();

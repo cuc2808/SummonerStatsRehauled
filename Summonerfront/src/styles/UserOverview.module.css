@@ -428,7 +428,8 @@
   box-sizing: border-box;
 }
 
-.trackedAccountsSearchButton {
+.trackedAccountsSearchButton,
+.trackedAccountLink {
   background: var(--accent);
   color: black;
   border: none;
@@ -439,11 +440,34 @@
   transition: filter 0.2s;
 }
 
-.trackedAccountsSearchButton:hover {
+.trackedAccountLink {
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.trackedAccountsList {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.trackedAccountItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.trackedAccountsSearchButton:hover,
+.trackedAccountLink:hover {
   filter: brightness(1.08);
 }
 
-.trackedAccountsSearchButton:focus-visible {
+.trackedAccountsSearchButton:focus-visible,
+.trackedAccountLink:focus-visible {
   filter: brightness(1.08);
 }
 

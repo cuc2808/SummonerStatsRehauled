@@ -32,6 +32,9 @@ All URLs below are relative to `http://localhost:7070`.
 | GET | `/user/me/splash` | User/Admin | Read the authenticated user's selected splash art |
 | PUT | `/user/me/splash` | User/Admin | Save a selection with JSON body `{"skinId":"103001"}` |
 | DELETE | `/user/me/splash` | User/Admin | Clear the selection |
+| GET | `/user/me/main-account/splash` | User/Admin | Read the separate Main Account page splash |
+| PUT | `/user/me/main-account/splash` | User/Admin | Save `{"skinId":"103001"}` for the Main Account page |
+| DELETE | `/user/me/main-account/splash` | User/Admin | Clear the Main Account page splash |
 
 Protected routes use `Authorization: Bearer <token>`. The user is taken from the token;
 requests cannot select another user's profile. Unknown champions or skin IDs return 404,
@@ -60,9 +63,10 @@ These routes require a User/Admin bearer token and operate on the authenticated 
 
 | Method | Route | Result / request body |
 | --- | --- | --- |
-| GET | `/user/me` | Profile with username, displayName, trackedAccounts, profilePicId, mainAccountPuuid, mainAccount and selectedSplashSkinId |
+| GET | `/user/me` | Profile with username, displayName, trackedAccounts, profilePicId, mainAccountPuuid, mainAccount, selectedSplashSkinId and mainAccountSplashSkinId |
 | PUT | `/user/me` | Atomically save `{"displayName":"Summoner","profilePicId":"29"}` and return the updated profile |
 | PUT | `/user/me/main-account` | Save `{"puuid":"..."}` as the main account and return the updated profile |
+| DELETE | `/user/me/main-account` | Remove the main account selection without deleting the Riot account |
 | GET | `/user/me/tracked-accounts` | Array of objects with gameName, tagLine and region |
 | POST | `/user/me/tracked-accounts` | Add `{"gameName":"CUC","tagLine":"2808","region":"eun1"}`; returns the updated array |
 | DELETE | `/user/me/tracked-accounts?gameName=CUC&tagLine=2808&region=eun1` | Remove that account; returns the updated array |
@@ -75,6 +79,8 @@ account is a League account reference containing only `gameName`, `tagLine` and 
 no PUUID is stored in this list. These values are persisted in `user_tracked_accounts`.
 The main account must already exist in the account database (searching for it adds it).
 Its PUUID is stored on the user, and `mainAccount` provides its game name, tag and region.
+The Main Account splash preference is separate from the Overview splash and remains saved
+when the main account is changed or removed. It applies only to the Main Account page.
 Tracking is idempotent: the full combination is compared without case sensitivity, so
 the same name/tag on different regions can be tracked separately. Region is normalized
 to lowercase and checked against the supported platform regions. All three fields must
@@ -90,8 +96,8 @@ The champion detail route reads stored Data Dragon fields such as lore, stats, t
 spells, passive and images. Run the existing champion update to populate these fields
 for older rows; before that, only existing basic fields and stored skins are available.
 The champion list stays compact and does not include these additional detail fields.
-Schema changes also include `Champion.detailsJson`, `users.profilePicId` and
-`users.displayName`; the database setup note above applies. Profile request examples are in
+Schema changes also include `Champion.detailsJson`, `users.profilePicId`,
+`users.displayName` and `users.mainAccountSplashSkinId`; the database setup note above applies. Profile request examples are in
 `src/main/resources/http/user-profile.http`.
 
 ### Technologies

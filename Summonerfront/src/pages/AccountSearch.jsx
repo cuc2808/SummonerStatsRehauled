@@ -5,26 +5,20 @@ import RegionOptions from "../components/RegionOptions";
 import { useContext, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ProfileContext } from "../components/ProfileContext";
-import { findAccountApi } from "../services/ApiClient";
+import { findAccountIdentity, riotSearchValues } from "../services/ApiClient";
 
 export default function AccountSearch() {
-    const localStorageWallpaper = localStorage.getItem("user") && (localStorage.getItem("user.selectedWallpaper") || "Ahri_0");
     const navigate = useNavigate();
     const formRef = useRef(null);
-    const { user, profile, loading, error: profileError, saveMainAccount, saveTrackedAccount } = useContext(ProfileContext);
+    const { user, profile, loading, error: profileError, saveMainAccount, saveTrackedAccount, splash, splashError } = useContext(ProfileContext);
+    const wallpaper = user?.token && (splash ? `${splash.championId}_${splash.num}` : localStorage.getItem("user.selectedWallpaper") || "Ahri_0");
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
     function searchValues() {
         const form = formRef.current;
-        const parts = form.elements.riotId.value.split("#");
-        const gameName = parts[0]?.trim();
-        const tagLine = parts[1]?.trim();
-        if (parts.length !== 2 || !gameName || !tagLine) {
-            throw new Error("Enter a Riot ID in the format name#tag.");
-        }
-        return { gameName, tagLine, region: form.elements.region.value };
+        return riotSearchValues(form.elements.riotId.value, form.elements.region.value);
     }
 
     function onSearchSubmit(event) {
@@ -51,14 +45,7 @@ export default function AccountSearch() {
         }
         setSaving(true);
         try {
-            const response = await findAccountApi(search.gameName, search.tagLine, search.region);
-            if (!response.ok) {
-                throw new Error(response.status === 404 ? "Account not found." : `Could not find the account (HTTP ${response.status}).`);
-            }
-            const { accountIdentity } = await response.json();
-            if (!accountIdentity?.puuid || !accountIdentity.gameName || !accountIdentity.tagLine || !accountIdentity.region) {
-                throw new Error("The account response is missing identity information.");
-            }
+            const accountIdentity = await findAccountIdentity(search);
             if (type === "main") {
                 if (profile.mainAccountPuuid && profile.mainAccountPuuid !== accountIdentity.puuid &&
                     !window.confirm("Replace your current main account?")) return;
@@ -82,8 +69,8 @@ export default function AccountSearch() {
     return (
         <div className={`layer-container ${styles.clipBackground}`}>
         <div className="layer-back">
-            {localStorageWallpaper && (
-                <Background imageName={localStorageWallpaper} />
+            {wallpaper && (
+                <Background imageName={wallpaper} />
             )}
         </div>
         <div className="layer-front">
@@ -124,6 +111,7 @@ export default function AccountSearch() {
                 </div>
             )}
             {user?.token && profileError && <p role="alert">{profileError}</p>}
+            {user?.token && splashError && <p role="alert">{splashError}</p>}
             {error && <p role="alert">{error}</p>}
             {message && <p role="status">{message}</p>}
         </div>
