@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { findAccountApi } from "../services/ApiClient";
 import styles from "../styles/AccountPage.module.css";
+import Background from "../components/Background";
 
 const winrateLabels = [
-    ["soloDuoWinrate", "Solo/Duo"],
-    ["flexWinrate", "Flex"],
-    ["ranked5Winrate", "Ranked 5v5"],
-    ["normalWinrate", "Normal"],
-    ["overallWinrate", "Overall"],
+    ["soloDuoWinrate", "Solo/Duo", "RANKED_SOLO_5x5"],
+    ["flexWinrate", "Flex", "RANKED_FLEX_SR"],
+    ["ranked5Winrate", "Ranked 5v5", "RANKED_5x5"],
+    ["normalWinrate", "Normal", "NORMAL"],
+    ["overallWinrate", "Overall", null],
 ];
 
 function formatDate(timestamp) {
@@ -30,6 +31,19 @@ function formatWinrate(value) {
 
 function formatFlag(value) {
     return typeof value === "boolean" ? (value ? "Yes" : "No") : "Not available";
+}
+
+function mostPlayedChampion(matchHistory) {
+    const counts = {};
+
+    for (const match of matchHistory ?? []) {
+        if (match.championId) {
+            counts[match.championId] = (counts[match.championId] ?? 0) + 1;
+        }
+    }
+
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0]
+        ?? "Heimerdinger";
 }
 
 export default function AccountPage() {
@@ -86,15 +100,42 @@ export default function AccountPage() {
     const matches = account.matchHistory;
     const matchIds = account.matchHistoryIds;
     const statistics = account.accountStatisticsDTO;
+    const backgroundChampion = `${mostPlayedChampion(matches)}_0`;
+
+    const availableWinrates = statistics && Array.isArray(entries)
+        ? winrateLabels.filter(([key, , queueType]) =>
+            Number.isFinite(statistics[key]) && entries.some((entry) =>
+                (queueType === null || entry.queueType === queueType)
+                && Number.isFinite(entry.wins)
+                && Number.isFinite(entry.losses)
+                && entry.wins + entry.losses > 0
+            )
+        )
+        : [];
 
     return (
+        <div className="layer-container"> 
+        <div className={`layer-back ${styles.background}`}>
+            <Background 
+            imageName={backgroundChampion}
+            positionTop="1%"
+            positionLeft="40%"
+            width="60%"
+            height="auto"
+            opacity="0.9"
+            gradientType="linear-gradient(to right, transparent, black 20%, black 80%, transparent), linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)"
+
+            />
+        </div>
+
+        <div className="layer-front">
         <div className={styles.page}>
             <header className={styles.profile}>
                 {accountState?.profileIconId != null && (
                     <img
-                        className={styles.profileIcon}
-                        src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/${accountState.profileIconId}.png`}
-                        alt=""
+                    className={styles.profileIcon}
+                    src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/${accountState.profileIconId}.png`}
+                    alt=""
                     />
                 )}
                 <div>
@@ -139,9 +180,9 @@ export default function AccountPage() {
 
             <section className={styles.section} aria-labelledby="statistics-heading">
                 <h2 id="statistics-heading">Win rates</h2>
-                {statistics ? (
+                {availableWinrates.length > 0 ? (
                     <dl className={styles.statistics}>
-                        {winrateLabels.map(([key, label]) => (
+                        {availableWinrates.map(([key, label]) => (
                             <div className={styles.statistic} key={key}>
                                 <dt>{label}</dt>
                                 <dd>{formatWinrate(statistics[key])}</dd>
@@ -197,6 +238,8 @@ export default function AccountPage() {
                 <summary>Complete account data (JSON)</summary>
                 <pre>{JSON.stringify(account, null, 2)}</pre>
             </details>
+        </div>
+        </div>
         </div>
     );
 }

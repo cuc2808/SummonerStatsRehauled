@@ -4,6 +4,15 @@
   overflow-wrap: anywhere;
 }
 
+.background img {
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.page header {
+  max-width: 50%;
+}
+
 .profile,
 .card,
 .statistic,
@@ -52,13 +61,16 @@
 
 .rankGrid,
 .statistics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
   gap: 1rem;
+  align-self: flex-start;
 }
 
 .card,
 .statistic {
+  width: calc(25% - 0.5rem);
   min-width: 0;
   padding: 1rem;
 }
