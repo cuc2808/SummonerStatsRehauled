@@ -8,6 +8,7 @@ import app.controllers.UserProfileController;
 import app.dtos.UserDTO;
 import app.entities.Role;
 import app.entities.User;
+import app.entities.account.AccountIdentity;
 import app.security.SecurityController;
 import app.security.SecurityMessages;
 import app.security.TokenSecurity;
@@ -43,6 +44,7 @@ class SecurityRoutesTest {
         testEmf = new Configuration()
                 .addAnnotatedClass(User.class)
                 .addAnnotatedClass(Role.class)
+                .addAnnotatedClass(AccountIdentity.class)
                 .setProperty("hibernate.connection.driver_class", "org.postgresql.Driver")
                 .setProperty("hibernate.connection.url", database.getJdbcUrl())
                 .setProperty("hibernate.connection.username", database.getUsername())
@@ -78,6 +80,44 @@ class SecurityRoutesTest {
         HibernateConfig.emf = previousEmf;
         database.stop();
         RestAssured.reset();
+    }
+
+    @Test
+    void mainAndTrackedAccountsAreSavedForTheAuthenticatedUser() {
+        try (var em = testEmf.createEntityManager()) {
+            em.getTransaction().begin();
+            em.persist(new AccountIdentity("main-puuid", "Name", "123", "eun1"));
+            em.getTransaction().commit();
+        }
+        String token = given().contentType(ContentType.JSON)
+                .body(new UserDTO("account-owner", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+        String otherToken = given().contentType(ContentType.JSON)
+                .body(new UserDTO("other-account-owner", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"puuid\":\"main-puuid\"}").put("/user/me/main-account").then()
+                .statusCode(200).body("mainAccountPuuid", equalTo("main-puuid"))
+                .body("mainAccount.gameName", equalTo("Name")).body("mainAccount.region", equalTo("eun1"));
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"puuid\":\"unknown\"}").put("/user/me/main-account").then().statusCode(404);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"puuid\":\" \"}").put("/user/me/main-account").then().statusCode(400);
+
+        for (int i = 0; i < 2; i++) {
+            given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                    .body("{\"gameName\":\"Name\",\"tagLine\":\"123\",\"region\":\"EUN1\"}")
+                    .post("/user/me/tracked-accounts").then().statusCode(200)
+                    .body("size()", equalTo(1)).body("[0].region", equalTo("eun1"));
+        }
+        given().header("Authorization", "Bearer " + token).get("/user/me").then()
+                .statusCode(200).body("mainAccountPuuid", equalTo("main-puuid"))
+                .body("trackedAccounts.size()", equalTo(1));
+        given().header("Authorization", "Bearer " + otherToken).get("/user/me").then()
+                .statusCode(200).body("mainAccount", nullValue()).body("trackedAccounts.size()", equalTo(0));
+        given().contentType(ContentType.JSON).body("{\"puuid\":\"main-puuid\"}")
+                .put("/user/me/main-account").then().statusCode(401);
     }
 
     @Test

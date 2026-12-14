@@ -1,5 +1,5 @@
-async function profileRequest(token, options = {}) {
-    const response = await fetch("http://localhost:7070/user/me", {
+async function profileRequest(token, options = {}, path = "") {
+    const response = await fetch(`http://localhost:7070/user/me${path}`, {
         ...options,
         headers: {
             Authorization: `Bearer ${token}`,
@@ -21,4 +21,18 @@ export function updateUserProfile(token, displayName, profilePicId) {
         method: "PUT",
         body: JSON.stringify({ displayName, profilePicId })
     });
+}
+
+export function setMainAccount(token, puuid) {
+    return profileRequest(token, {
+        method: "PUT",
+        body: JSON.stringify({ puuid })
+    }, "/main-account");
+}
+
+export function trackAccount(token, account) {
+    return profileRequest(token, {
+        method: "POST",
+        body: JSON.stringify(account)
+    }, "/tracked-accounts");
 }

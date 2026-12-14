@@ -60,8 +60,9 @@ These routes require a User/Admin bearer token and operate on the authenticated 
 
 | Method | Route | Result / request body |
 | --- | --- | --- |
-| GET | `/user/me` | Profile with username, displayName, trackedAccounts, profilePicId, mainAccountPuuid and selectedSplashSkinId |
+| GET | `/user/me` | Profile with username, displayName, trackedAccounts, profilePicId, mainAccountPuuid, mainAccount and selectedSplashSkinId |
 | PUT | `/user/me` | Atomically save `{"displayName":"Summoner","profilePicId":"29"}` and return the updated profile |
+| PUT | `/user/me/main-account` | Save `{"puuid":"..."}` as the main account and return the updated profile |
 | GET | `/user/me/tracked-accounts` | Array of objects with gameName, tagLine and region |
 | POST | `/user/me/tracked-accounts` | Add `{"gameName":"CUC","tagLine":"2808","region":"eun1"}`; returns the updated array |
 | DELETE | `/user/me/tracked-accounts?gameName=CUC&tagLine=2808&region=eun1` | Remove that account; returns the updated array |
@@ -72,6 +73,8 @@ These routes require a User/Admin bearer token and operate on the authenticated 
 `User` is the website user and owns the profile picture and tracked-account list. A tracked
 account is a League account reference containing only `gameName`, `tagLine` and `region`;
 no PUUID is stored in this list. These values are persisted in `user_tracked_accounts`.
+The main account must already exist in the account database (searching for it adds it).
+Its PUUID is stored on the user, and `mainAccount` provides its game name, tag and region.
 Tracking is idempotent: the full combination is compared without case sensitivity, so
 the same name/tag on different regions can be tracked separately. Region is normalized
 to lowercase and checked against the supported platform regions. All three fields must

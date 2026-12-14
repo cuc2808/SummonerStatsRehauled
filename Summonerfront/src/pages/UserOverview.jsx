@@ -10,7 +10,7 @@ export default function UserOverview() {
   const username = user.username || "User";
   const displayName = profile?.displayName || "";
   const userIcon = profile?.profilePicId != null ? profileIconUrl(profile.profilePicId) : "";
-  const mainAccount = user.mainAccount || null;
+  const mainAccount = profile?.mainAccount || null;
   const hasMainAccount = Boolean(mainAccount);
   const unknownUserIcon =
     "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/29.png";
@@ -19,7 +19,7 @@ export default function UserOverview() {
     mainAccount?.profileIconId != null
       ? `https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/${mainAccount.profileIconId}.png`
       : unknownUserIcon;
-  const trackedAccounts = user.trackedAccounts || [];
+  const trackedAccounts = profile?.trackedAccounts || [];
   const mainAccountRank = mainAccount?.rank || null;
   const mainAccountDivision = mainAccount?.division || null;
   const mainAccountLeaguePoints = mainAccount?.leaguePoints || null;
@@ -28,7 +28,7 @@ export default function UserOverview() {
   const mainAccountLosses = mainAccount?.losses || null;
   const trackedAccountsSearchQuery = "";
   const trackedAccountsSearchResults = trackedAccounts.filter((account) =>
-    account.toLowerCase().includes(trackedAccountsSearchQuery.toLowerCase()),
+    `${account.gameName}#${account.tagLine}`.toLowerCase().includes(trackedAccountsSearchQuery.toLowerCase()),
   );
 
   useLayoutEffect(() => {
@@ -98,7 +98,7 @@ export default function UserOverview() {
               <p className="MutedText">TRACKED ACCOUNTS</p>
               <p>
                 {trackedAccounts.length > 0
-                  ? trackedAccounts.join(", ")
+                  ? trackedAccounts.map((account) => `${account.gameName}#${account.tagLine}`).join(", ")
                   : "None"}
               </p>
             </div>
@@ -163,7 +163,7 @@ export default function UserOverview() {
             </div>
             <div className={styles.mainAccountInfoText}>
               <h3 className={styles.mainAccountRank}>
-                {mainAccountRank + mainAccountDivision || "Unranked N/A"}
+                {mainAccountRank ? `${mainAccountRank} ${mainAccountDivision || ""}` : "Rank unavailable"}
               </h3>
             </div>
             <div className={styles.mainAccountInfoText}>
@@ -198,7 +198,7 @@ export default function UserOverview() {
               className={styles.MainAccountButton}
               type="button"
               onClick={() =>
-                (window.location.href = `/profile/${mainAccountName}`)
+                (window.location.href = `/account/${encodeURIComponent(mainAccount.gameName)}/${encodeURIComponent(mainAccount.tagLine)}/${encodeURIComponent(mainAccount.region)}`)
               }
             >
               View Main
@@ -231,7 +231,9 @@ export default function UserOverview() {
           {trackedAccountsSearchResults.length > 0 ? (
             <ul>
               {trackedAccountsSearchResults.map((account) => (
-                <li key={account}>{account}</li>
+                <li key={`${account.gameName}#${account.tagLine}-${account.region}`}>
+                  {account.gameName}#{account.tagLine} ({account.region.toUpperCase()})
+                </li>
               ))}
             </ul>
           ) : (

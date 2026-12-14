@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getUserProfile, updateUserProfile } from "../services/ProfileApi";
+import { getUserProfile, updateUserProfile, setMainAccount, trackAccount } from "../services/ProfileApi";
 import { ProfileContext } from "./ProfileContext";
 
 export default function ProfileProvider({ children }) {
@@ -28,8 +28,18 @@ export default function ProfileProvider({ children }) {
         setError("");
     }
 
+    async function saveMainAccount(puuid) {
+        const saved = await setMainAccount(user.token, puuid);
+        setProfile(saved);
+    }
+
+    async function saveTrackedAccount(account) {
+        const trackedAccounts = await trackAccount(user.token, account);
+        setProfile((current) => ({ ...current, trackedAccounts }));
+    }
+
     return (
-        <ProfileContext.Provider value={{ user, profile, loading, error, saveProfile }}>
+        <ProfileContext.Provider value={{ user, profile, loading, error, saveProfile, saveMainAccount, saveTrackedAccount }}>
             {children}
         </ProfileContext.Provider>
     );

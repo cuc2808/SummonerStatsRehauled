@@ -20,6 +20,7 @@ public class UserProfileController {
             "oc1", "tr1", "ru", "ph2", "sg2", "th2", "tw2", "vn2", "me1");
     public record ProfilePicture(String profilePicId) {}
     public record ProfileUpdate(String displayName, String profilePicId) {}
+    public record MainAccountSelection(String puuid) {}
 
     public void get(Context ctx) { ctx.json(dao.get(username(ctx))); }
     public void update(Context ctx) {
@@ -35,6 +36,10 @@ public class UserProfileController {
         ctx.json(dao.updateProfile(username(ctx), displayName, id));
     }
     public void getTrackedAccounts(Context ctx) { ctx.json(dao.get(username(ctx)).trackedAccounts()); }
+    public void setMainAccount(Context ctx) {
+        var body = read(ctx, MainAccountSelection.class);
+        ctx.json(dao.setMainAccount(username(ctx), required(body == null ? null : body.puuid(), "puuid")));
+    }
     public void track(Context ctx) {
         var body = read(ctx, AccountSearchDTO.class);
         ctx.json(dao.track(username(ctx), account(body)).trackedAccounts());
