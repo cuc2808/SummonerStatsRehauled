@@ -1,34 +1,5 @@
-import { useEffect, useRef } from "react";
-
 export default function Background({ imageName, positionTop, positionLeft, opacity, height, width, centerOpacity, borderOpacity, gradientType }) {
-    const imageRef = useRef(null);
     const backgroundUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${imageName}.jpg`;
-
-    useEffect(() => {
-        const image = imageRef.current;
-        const updateMaskSize = () => {
-            if (!image.naturalWidth || !image.naturalHeight) return;
-
-            const scale = Math.min(
-                image.clientWidth / image.naturalWidth,
-                image.clientHeight / image.naturalHeight
-            );
-            image.style.setProperty(
-                "--layer-back-mask-size",
-                `${image.naturalWidth * scale}px ${image.naturalHeight * scale}px`
-            );
-        };
-
-        const observer = new ResizeObserver(updateMaskSize);
-        observer.observe(image);
-        image.addEventListener("load", updateMaskSize);
-        updateMaskSize();
-
-        return () => {
-            observer.disconnect();
-            image.removeEventListener("load", updateMaskSize);
-        };
-    }, []);
 
     const top = positionTop || "-5%";
     const left = positionLeft || "40%";
@@ -41,7 +12,6 @@ export default function Background({ imageName, positionTop, positionLeft, opaci
 
     return (
         <img
-            ref={imageRef}
             className="layer-back"
             src={backgroundUrl}
             alt=""

@@ -18,10 +18,10 @@ export default function MainAccount() {
                 {!mainSplash.error && !mainSplash.splash && profile.mainAccountSplashSkinId && (
                     <p role="alert">Your saved main account splash art is no longer available.</p>
                 )}
+                <AccountPage mainAccount={account} mainAccountPuuid={profile.mainAccountPuuid} mainSplash={mainSplash.splash} />
                 <div className={styles.mainAccountEditLink}>
                     <Link className={styles.button} to="/main-account/edit">Edit Main Account</Link>
                 </div>
-                <AccountPage mainAccount={account} mainAccountPuuid={profile.mainAccountPuuid} mainSplash={mainSplash.splash} />
             </>
         );
     }

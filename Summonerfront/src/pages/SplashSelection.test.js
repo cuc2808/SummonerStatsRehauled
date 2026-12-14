@@ -26,7 +26,9 @@ test("saved splash art is used on overview and account search", async () => {
             profile: { trackedAccounts: [] },
             splash: { id: "103001", championId: "Ahri", num: 1, name: "Midnight Ahri" },
         };
-        assert.match(render(Overview, context), /champion\/splash\/Ahri_1\.jpg/);
+        const overview = render(Overview, context);
+        assert.match(overview, /champion\/splash\/Ahri_1\.jpg/);
+        assert.match(overview, /class="layer-back"[^>]*--layer-back-height:\d+(?:\.\d+)?vh;--layer-back-top:-?\d+(?:\.\d+)?vh/);
         assert.match(render(AccountSearch, context), /champion\/splash\/Ahri_1\.jpg/);
         assert.match(render(SplashPicker, context), /Midnight Ahri/);
         assert.match(render(Overview, { ...context, splash: null }), /champion\/splash\/Legacy_0\.jpg/);

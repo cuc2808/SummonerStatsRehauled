@@ -142,7 +142,7 @@ function AccountContent({ summonerName, summonerTag, summonerRegion, recentSearc
             <Background 
             imageName={backgroundChampion}
             positionTop="1%"
-            positionLeft="40%"
+            positionLeft="45%"
             width="60%"
             height="auto"
             opacity="0.9"

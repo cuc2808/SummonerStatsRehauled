@@ -3,7 +3,7 @@ import RegionOptions from "../components/RegionOptions";
 import styles from "../styles/UserOverview.module.css";
 import { ProfileContext, profileIconUrl } from "../components/ProfileContext";
 import { findAccountApi } from "../services/ApiClient";
-import { getSoloQueueSummary } from "../services/mainAccountSummary";
+import AccountSummary from "../components/AccountSummary";
 import { Link } from "react-router-dom";
 
 export default function UserOverview() {
@@ -178,16 +178,10 @@ export default function UserOverview() {
           {trackedAccountsSearchResults.length > 0 ? (
             <ul className={styles.trackedAccountsList}>
               {trackedAccountsSearchResults.map((account) => (
-                <li className={styles.trackedAccountItem} key={`${account.gameName}#${account.tagLine}-${account.region}`}>
-                  <span>{account.gameName}#{account.tagLine} ({account.region.toUpperCase()})</span>
-                  <Link
-                    className={styles.trackedAccountLink}
-                    to={`/account/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/${encodeURIComponent(account.region)}`}
-                    aria-label={`View ${account.gameName}#${account.tagLine} (${account.region.toUpperCase()})`}
-                  >
-                    View Account
-                  </Link>
-                </li>
+                <TrackedAccountCard
+                  key={JSON.stringify([account.gameName, account.tagLine, account.region])}
+                  account={account}
+                />
               ))}
             </ul>
           ) : (
@@ -200,70 +194,14 @@ export default function UserOverview() {
 }
 
 function MainAccountCard({ account, puuid }) {
-  const [details, setDetails] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadAccount() {
-      try {
-        const response = await findAccountApi(account.gameName, account.tagLine, account.region, controller.signal);
-        if (!response.ok) throw new Error(`Could not load main account (HTTP ${response.status}).`);
-        const data = await response.json();
-        if (!data.accountIdentity || data.accountIdentity.puuid !== puuid) {
-          throw new Error("The returned account does not match your main account.");
-        }
-        if (!Array.isArray(data.accountEntries)) throw new Error("Main account ranked data is unavailable.");
-        if (!controller.signal.aborted) setDetails(data);
-      } catch (err) {
-        if (!controller.signal.aborted) setError(err.message);
-      }
-    }
-    loadAccount();
-    return () => controller.abort();
-  }, [account.gameName, account.tagLine, account.region, puuid]);
+  const { details, error } = useAccountDetails(account, puuid);
 
   if (error) return <section className={styles.mainAccountCard}><p role="alert">{error}</p></section>;
   if (!details) return <section className={styles.mainAccountCard} aria-live="polite">Loading main account...</section>;
 
-  const solo = getSoloQueueSummary(details.accountEntries);
-  const accountState = details.accountState;
-  const icon = accountState?.profileIconId != null ? profileIconUrl(accountState.profileIconId) : profileIconUrl(29);
-
   return (
     <section className={styles.mainAccountCard}>
-      <img src={icon} alt={`${account.gameName} profile icon`} className={styles.mainAccountIcon} />
-      <div className={styles.mainAccountInfo}>
-        <div className={styles.mainAccountInfoText}>
-          <h3 className="MutedText">{account.gameName}</h3>
-          <p className="MutedText">#{account.tagLine}</p>
-        </div>
-        <div className={styles.mainAccountInfoText}>
-          <p className="MutedText">{account.region.toUpperCase()}</p>
-          {accountState?.summonerLevel != null && (
-            <p className="MutedText">Level {accountState.summonerLevel}</p>
-          )}
-        </div>
-      </div>
-      <div className={styles.mainAccountRankInfo}>
-        <div className={styles.mainAccountInfoText}>
-          <p className={styles.queueType}>RANKED SOLO/DUO</p>
-        </div>
-        <div className={styles.mainAccountInfoText}>
-          <h3 className={styles.mainAccountRank}>{solo ? solo.rank : "Unranked"}</h3>
-        </div>
-        <div className={styles.mainAccountInfoText}>
-          {solo?.leaguePoints != null && <p className="GoldText">{solo.leaguePoints} LP</p>}
-        </div>
-      </div>
-      {solo && <div className={styles.mainAccountRankInfo}>
-        <div className={styles.mainAccountInfoText}>
-          {solo.winRate !== null && <h4>{solo.winRate}% win rate</h4>}
-        </div>
-        <div className={styles.mainAccountInfoText}>
-          {solo.hasRecord && <p className={styles.queueType}>{solo.wins}W / {solo.losses}L</p>}
-        </div>
-      </div>}
+      <AccountSummary account={account} details={details} />
       <button
         className={styles.MainAccountButton}
         type="button"
@@ -275,4 +213,56 @@ function MainAccountCard({ account, puuid }) {
       </button>
     </section>
   );
+}
+
+function TrackedAccountCard({ account }) {
+  const { details, error } = useAccountDetails(account);
+
+  return (
+    <li className={styles.trackedAccountItem}>
+      {details ? (
+        <AccountSummary account={account} details={details} />
+      ) : (
+        <div className={styles.trackedAccountStatus}>
+          <strong>{account.gameName}#{account.tagLine}</strong> ({account.region.toUpperCase()})
+          {error ? <p role="alert">{error}</p> : <p aria-live="polite">Loading account...</p>}
+        </div>
+      )}
+      <Link
+        className={styles.trackedAccountLink}
+        to={`/account/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/${encodeURIComponent(account.region)}`}
+        aria-label={`View ${account.gameName}#${account.tagLine} (${account.region.toUpperCase()})`}
+      >
+        View Account
+      </Link>
+    </li>
+  );
+}
+
+function useAccountDetails(account, puuid) {
+  const [details, setDetails] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const accountLabel = puuid ? "main account" : "tracked account";
+    async function loadAccount() {
+      try {
+        const response = await findAccountApi(account.gameName, account.tagLine, account.region, controller.signal);
+        if (!response.ok) throw new Error(`Could not load ${accountLabel} (HTTP ${response.status}).`);
+        const data = await response.json();
+        if (puuid && (!data.accountIdentity || data.accountIdentity.puuid !== puuid)) {
+          throw new Error("The returned account does not match your main account.");
+        }
+        if (!Array.isArray(data.accountEntries)) throw new Error(`${puuid ? "Main" : "Tracked"} account ranked data is unavailable.`);
+        if (!controller.signal.aborted) setDetails(data);
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err.message);
+      }
+    }
+    loadAccount();
+    return () => controller.abort();
+  }, [account.gameName, account.tagLine, account.region, puuid]);
+
+  return { details, error };
 }
