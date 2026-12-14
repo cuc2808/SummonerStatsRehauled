@@ -19,6 +19,76 @@ some features are left for further development down the line. Here's a list of t
 7. Register website User.
 8. Login as website User.
 
+### Splash art API
+
+All URLs below are relative to `http://localhost:7070`.
+
+| Method | Route | Access | Result |
+| --- | --- | --- | --- |
+| GET | `/champion` | Public | Champions in alphabetical order |
+| GET | `/champion/{id}` | Public | Stored champion details, including filtered skins |
+| GET | `/champion/{id}/skins` | Public | Skins for a champion, ordered by name |
+| POST | `/champion/update` | Admin | Refresh champions and skins from the latest Data Dragon release |
+| GET | `/user/me/splash` | User/Admin | Read the authenticated user's selected splash art |
+| PUT | `/user/me/splash` | User/Admin | Save a selection with JSON body `{"skinId":"103001"}` |
+| DELETE | `/user/me/splash` | User/Admin | Clear the selection |
+
+Protected routes use `Authorization: Bearer <token>`. The user is taken from the token;
+requests cannot select another user's profile. Unknown champions or skin IDs return 404,
+and malformed selection bodies return 400.
+
+Skin objects contain `id`, `championId`, `name`, `num` and `splashUrl`. The skin list is a
+JSON array; a known champion with no stored skins returns `[]`. Preference routes return
+`{"skin": {...}}`, or `{"skin": null}` when no selection is available. If a previously
+selected skin leaves the catalog, reading the preference also returns `{"skin": null}`.
+
+The existing startup update in `Main` also populates skins. A refresh resolves one Data
+Dragon version for the entire download and publishes the fetched catalog in one transaction.
+Chromas with a `parentSkin` field are excluded; a skin's `chromas` flag alone does not
+exclude it. The default skin is displayed using the champion's name. Images are served
+directly by Riot's CDN. See [Riot's Data Dragon documentation](https://developer.riotgames.com/docs/lol#data-dragon).
+
+**Database setup:** Hibernate registers the new `ChampionSkin` entity and the
+`users.selectedSplashSkinId` column. The existing `hibernate.hbm2ddl.auto=create` setting
+recreates tables and deletes saved data at application startup, including user selections.
+An existing database that must retain data needs a schema migration before using this feature.
+
+Example requests are available in `src/main/resources/http/champion.http`.
+
+### User profile API
+
+These routes require a User/Admin bearer token and operate on the authenticated user.
+
+| Method | Route | Result / request body |
+| --- | --- | --- |
+| GET | `/user/me` | Profile with username, trackedAccounts, profilePicId, mainAccountPuuid and selectedSplashSkinId |
+| GET | `/user/me/tracked-accounts` | Array of objects with gameName, tagLine and region |
+| POST | `/user/me/tracked-accounts` | Add `{"gameName":"CUC","tagLine":"2808","region":"eun1"}`; returns the updated array |
+| DELETE | `/user/me/tracked-accounts?gameName=CUC&tagLine=2808&region=eun1` | Remove that account; returns the updated array |
+| GET | `/user/me/profile-picture` | `{"profilePicId":"29"}` or `{"profilePicId":null}` |
+| PUT | `/user/me/profile-picture` | Save `{"profilePicId":"29"}` and return the saved value |
+| DELETE | `/user/me/profile-picture` | Reset to `{"profilePicId":null}` |
+
+`User` is the website user and owns the profile picture and tracked-account list. A tracked
+account is a League account reference containing only `gameName`, `tagLine` and `region`;
+no PUUID is stored in this list. These values are persisted in `user_tracked_accounts`.
+Tracking is idempotent: the full combination is compared without case sensitivity, so
+the same name/tag on different regions can be tracked separately. Region is normalized
+to lowercase and checked against the supported platform regions. All three fields must
+be nonblank strings of at most 255 characters. These routes store the supplied account
+reference without fetching the account from Riot. Removing a missing entry leaves the list unchanged.
+Profile picture IDs are numeric Riot profile icon IDs, stored as strings. Their format is
+validated, but these routes do not check whether the corresponding CDN image exists.
+Passwords and password hashes are never included in the profile response.
+
+The champion detail route reads stored Data Dragon fields such as lore, stats, tags,
+spells, passive and images. Run the existing champion update to populate these fields
+for older rows; before that, only existing basic fields and stored skins are available.
+The champion list stays compact and does not include these additional detail fields.
+Schema changes also include `Champion.detailsJson` and `users.profilePicId`; the database
+setup warning above applies. Profile request examples are in
+`src/main/resources/http/user-profile.http`.
+
 ### Technologies
 
 The project uses the following technologies and libraries:

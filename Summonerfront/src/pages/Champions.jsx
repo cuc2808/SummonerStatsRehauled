@@ -44,7 +44,7 @@ function Champions() {
             {champions?.map(champion => (
                 <div key={champion.id} className={styles.champCard}>
                     <img
-                        src={`https://ddragon.leagueoflegends.com/cdn/14.24.1/img/champion/${champion.id}.png`}
+                        src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/${champion.id}.png`}
                         alt={champion.name}
                         className={styles.champIcon}
                     />
