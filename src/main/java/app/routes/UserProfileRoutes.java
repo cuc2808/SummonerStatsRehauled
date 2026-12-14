@@ -11,6 +11,7 @@ public class UserProfileRoutes {
     public EndpointGroup getRoutes() {
         return () -> path("/user/me", () -> {
             get(controller::get, USER, ADMIN);
+            put(controller::update, USER, ADMIN);
             get("/tracked-accounts", controller::getTrackedAccounts, USER, ADMIN);
             post("/tracked-accounts", controller::track, USER, ADMIN);
             delete("/tracked-accounts", controller::untrack, USER, ADMIN);

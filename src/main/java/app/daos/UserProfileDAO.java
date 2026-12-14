@@ -32,6 +32,13 @@ public class UserProfileDAO {
         return change(username, user -> user.setProfilePicId(id));
     }
 
+    public UserProfileDTO updateProfile(String username, String displayName, String profilePicId) {
+        return change(username, user -> {
+            user.setDisplayName(displayName);
+            user.setProfilePicId(profilePicId);
+        });
+    }
+
     private UserProfileDTO change(String username, Consumer<User> update) {
         try (var em = emf.createEntityManager()) {
             var tx = em.getTransaction();

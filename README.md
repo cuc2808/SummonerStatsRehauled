@@ -48,10 +48,9 @@ Chromas with a `parentSkin` field are excluded; a skin's `chromas` flag alone do
 exclude it. The default skin is displayed using the champion's name. Images are served
 directly by Riot's CDN. See [Riot's Data Dragon documentation](https://developer.riotgames.com/docs/lol#data-dragon).
 
-**Database setup:** Hibernate registers the new `ChampionSkin` entity and the
-`users.selectedSplashSkinId` column. The existing `hibernate.hbm2ddl.auto=create` setting
-recreates tables and deletes saved data at application startup, including user selections.
-An existing database that must retain data needs a schema migration before using this feature.
+**Database setup:** Hibernate uses `hibernate.hbm2ddl.auto=update`, which preserves existing
+data and adds missing mapped columns and tables at startup. Back up existing databases before
+upgrading; use managed schema migrations for production deployments.
 
 Example requests are available in `src/main/resources/http/champion.http`.
 
@@ -61,7 +60,8 @@ These routes require a User/Admin bearer token and operate on the authenticated 
 
 | Method | Route | Result / request body |
 | --- | --- | --- |
-| GET | `/user/me` | Profile with username, trackedAccounts, profilePicId, mainAccountPuuid and selectedSplashSkinId |
+| GET | `/user/me` | Profile with username, displayName, trackedAccounts, profilePicId, mainAccountPuuid and selectedSplashSkinId |
+| PUT | `/user/me` | Atomically save `{"displayName":"Summoner","profilePicId":"29"}` and return the updated profile |
 | GET | `/user/me/tracked-accounts` | Array of objects with gameName, tagLine and region |
 | POST | `/user/me/tracked-accounts` | Add `{"gameName":"CUC","tagLine":"2808","region":"eun1"}`; returns the updated array |
 | DELETE | `/user/me/tracked-accounts?gameName=CUC&tagLine=2808&region=eun1` | Remove that account; returns the updated array |
@@ -79,14 +79,16 @@ be nonblank strings of at most 255 characters. These routes store the supplied a
 reference without fetching the account from Riot. Removing a missing entry leaves the list unchanged.
 Profile picture IDs are numeric Riot profile icon IDs, stored as strings. Their format is
 validated, but these routes do not check whether the corresponding CDN image exists.
+The profile update requires a nonblank display name of at most 32 characters; `profilePicId`
+may be null to use the default icon. Display names do not change login usernames.
 Passwords and password hashes are never included in the profile response.
 
 The champion detail route reads stored Data Dragon fields such as lore, stats, tags,
 spells, passive and images. Run the existing champion update to populate these fields
 for older rows; before that, only existing basic fields and stored skins are available.
 The champion list stays compact and does not include these additional detail fields.
-Schema changes also include `Champion.detailsJson` and `users.profilePicId`; the database
-setup warning above applies. Profile request examples are in
+Schema changes also include `Champion.detailsJson`, `users.profilePicId` and
+`users.displayName`; the database setup note above applies. Profile request examples are in
 `src/main/resources/http/user-profile.http`.
 
 ### Technologies

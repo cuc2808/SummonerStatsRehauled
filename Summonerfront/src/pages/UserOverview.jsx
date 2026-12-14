@@ -1,13 +1,15 @@
-import { useLayoutEffect, useRef } from "react";
+import { useContext, useLayoutEffect, useRef } from "react";
 import RegionOptions from "../components/RegionOptions";
 import styles from "../styles/UserOverview.module.css";
+import { ProfileContext, profileIconUrl } from "../components/ProfileContext";
 
 export default function UserOverview() {
   const nameRef = useRef(null);
   const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const { profile, error: profileError } = useContext(ProfileContext);
   const username = user.username || "User";
-  const displayName = user.displayName || "";
-  const userIcon = user.icon || "";
+  const displayName = profile?.displayName || "";
+  const userIcon = profile?.profilePicId != null ? profileIconUrl(profile.profilePicId) : "";
   const mainAccount = user.mainAccount || null;
   const hasMainAccount = Boolean(mainAccount);
   const unknownUserIcon =
@@ -72,6 +74,7 @@ export default function UserOverview() {
           Scout your progress and manage your profile, main account, and tracked
           accounts.
         </p>
+        {profileError && <p role="alert">{profileError}</p>}
         <section className={styles.profileCard} aria-label="User profile">
           <div className={styles.userInfo}>
             <div className={styles.profileAvatar} aria-hidden="true">

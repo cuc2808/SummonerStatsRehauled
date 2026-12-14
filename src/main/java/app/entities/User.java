@@ -35,6 +35,7 @@ public class User implements IUser {
     private String mainAccountPuuid = null;
     private String selectedSplashSkinId;
     private String profilePicId;
+    private String displayName;
 
     public User(String username, String password) {
         this.username = username;

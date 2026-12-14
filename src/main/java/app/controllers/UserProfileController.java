@@ -19,8 +19,21 @@ public class UserProfileController {
     private static final Set<String> REGIONS = Set.of("br1", "eun1", "euw1", "jp1", "kr", "la1", "la2", "na1",
             "oc1", "tr1", "ru", "ph2", "sg2", "th2", "tw2", "vn2", "me1");
     public record ProfilePicture(String profilePicId) {}
+    public record ProfileUpdate(String displayName, String profilePicId) {}
 
     public void get(Context ctx) { ctx.json(dao.get(username(ctx))); }
+    public void update(Context ctx) {
+        var body = read(ctx, ProfileUpdate.class);
+        String displayName = required(body == null ? null : body.displayName(), "displayName");
+        if (displayName.length() > 32) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "displayName must be at most 32 characters.");
+        }
+        String id = body.profilePicId();
+        if (id != null && !id.matches("[0-9]{1,10}")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "profilePicId must be a numeric Riot profile icon ID.");
+        }
+        ctx.json(dao.updateProfile(username(ctx), displayName, id));
+    }
     public void getTrackedAccounts(Context ctx) { ctx.json(dao.get(username(ctx)).trackedAccounts()); }
     public void track(Context ctx) {
         var body = read(ctx, AccountSearchDTO.class);

@@ -4,10 +4,10 @@ import app.entities.User;
 import app.entities.TrackedAccount;
 import java.util.List;
 
-public record UserProfileDTO(String username, List<TrackedAccount> trackedAccounts, String profilePicId,
+public record UserProfileDTO(String username, String displayName, List<TrackedAccount> trackedAccounts, String profilePicId,
                              String mainAccountPuuid, String selectedSplashSkinId) {
     public static UserProfileDTO from(User user) {
-        return new UserProfileDTO(user.getUsername(), List.copyOf(user.getTrackedAccounts()),
+        return new UserProfileDTO(user.getUsername(), user.getDisplayName(), List.copyOf(user.getTrackedAccounts()),
                 user.getProfilePicId(), user.getMainAccountPuuid(), user.getSelectedSplashSkinId());
     }
 }

@@ -3,6 +3,8 @@ package app.routes;
 import app.config.ExceptionHandlers;
 import app.config.HibernateConfig;
 import app.daos.UserDAO;
+import app.daos.UserProfileDAO;
+import app.controllers.UserProfileController;
 import app.dtos.UserDTO;
 import app.entities.Role;
 import app.entities.User;
@@ -54,6 +56,7 @@ class SecurityRoutesTest {
         app = Javalin.create(config -> {
             config.router.apiBuilder(routes.getSecurityRoutes());
             config.router.apiBuilder(routes.getSecuredRoutes());
+            config.router.apiBuilder(new UserProfileRoutes(new UserProfileController(new UserProfileDAO(testEmf))).getRoutes());
         });
         ExceptionHandlers.register(app);
         app.beforeMatched(controller::authenticate);
@@ -75,6 +78,42 @@ class SecurityRoutesTest {
         HibernateConfig.emf = previousEmf;
         database.stop();
         RestAssured.reset();
+    }
+
+    @Test
+    void profileChangesArePersistedForTheAuthenticatedUser() {
+        String token = given().contentType(ContentType.JSON)
+                .body(new UserDTO("profile-user", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+        String otherToken = given().contentType(ContentType.JSON)
+                .body(new UserDTO("other-profile-user", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"  My name  \",\"profilePicId\":\"29\"}")
+                .put("/user/me").then().statusCode(200)
+                .body("displayName", equalTo("My name")).body("profilePicId", equalTo("29"));
+
+        given().header("Authorization", "Bearer " + token).get("/user/me").then()
+                .statusCode(200).body("displayName", equalTo("My name")).body("profilePicId", equalTo("29"));
+        given().header("Authorization", "Bearer " + otherToken).get("/user/me").then()
+                .statusCode(200).body("displayName", nullValue()).body("profilePicId", nullValue());
+
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"  \",\"profilePicId\":\"29\"}")
+                .put("/user/me").then().statusCode(400);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"" + "a".repeat(33) + "\",\"profilePicId\":\"29\"}")
+                .put("/user/me").then().statusCode(400);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"valid\",\"profilePicId\":\"invalid\"}")
+                .put("/user/me").then().statusCode(400);
+        given().header("Authorization", "Bearer " + token).get("/user/me").then()
+                .statusCode(200).body("displayName", equalTo("My name")).body("profilePicId", equalTo("29"));
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"New name\",\"profilePicId\":null}")
+                .put("/user/me").then().statusCode(200).body("profilePicId", nullValue());
+        given().get("/user/me").then().statusCode(401);
     }
 
     @Test
