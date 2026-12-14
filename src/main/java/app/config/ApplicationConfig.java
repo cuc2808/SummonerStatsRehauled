@@ -8,6 +8,12 @@ import app.routes.AccountRoutes;
 import app.routes.ChampionRoutes;
 import app.routes.MatchRoutes;
 import app.routes.SecurityRoutes;
+import app.routes.SplashPreferenceRoutes;
+import app.controllers.SplashPreferenceController;
+import app.daos.SplashPreferenceDAO;
+import app.daos.UserProfileDAO;
+import app.controllers.UserProfileController;
+import app.routes.UserProfileRoutes;
 import app.security.SecurityController;
 import app.utils.Utils;
 import io.javalin.Javalin;
@@ -35,6 +41,10 @@ public class ApplicationConfig {
         AccountRoutes accountRoutes = new AccountRoutes(accountController);
         MatchRoutes matchRoutes = new MatchRoutes(matchController);
         ChampionRoutes championRoutes = new ChampionRoutes(championController);
+        SplashPreferenceRoutes splashRoutes = new SplashPreferenceRoutes(new SplashPreferenceController(
+                new SplashPreferenceDAO(HibernateConfig.getEntityManagerFactory())));
+        UserProfileRoutes userProfileRoutes = new UserProfileRoutes(new UserProfileController(
+                new UserProfileDAO(HibernateConfig.getEntityManagerFactory())));
 
 
         Javalin app = Javalin.create(config -> {
@@ -43,6 +53,8 @@ public class ApplicationConfig {
             config.router.apiBuilder(accountRoutes.getAccountRoutes());
             config.router.apiBuilder(matchRoutes.getAccountRoutes());
             config.router.apiBuilder(championRoutes.getChampionRoutes());
+            config.router.apiBuilder(splashRoutes.getRoutes());
+            config.router.apiBuilder(userProfileRoutes.getRoutes());
             config.bundledPlugins.enableCors(corsPluginConfig -> corsPluginConfig.addRule(rule -> {
                 rule.allowHost("http://localhost:5173");
             }));

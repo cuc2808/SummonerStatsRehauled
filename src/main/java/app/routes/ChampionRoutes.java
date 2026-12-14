@@ -18,8 +18,10 @@ public class ChampionRoutes {
         return () -> {
             path("/champion", () -> {
                 get(championController::getChampions, SecurityRoutes.Role.ANYONE);
+                get("/{id}/skins", championController::getSkins, SecurityRoutes.Role.ANYONE);
                 get("/test", ctx->ctx.json(jsonMapper.createObjectNode().put("msg",  "Hello from Admin")), SecurityRoutes.Role.ADMIN);
                 post("/update", championController::updateChampions, SecurityRoutes.Role.ADMIN);
+                get("/{id}", championController::getChampion, SecurityRoutes.Role.ANYONE);
             });
         };
     }

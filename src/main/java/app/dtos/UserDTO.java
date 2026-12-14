@@ -2,6 +2,7 @@ package app.dtos;
 
 import app.dtos.accountdtos.AccountOverviewDTO;
 import app.dtos.accountdtos.AccountPreviewDTO;
+import app.entities.TrackedAccount;
 import lombok.*;
 
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ public class UserDTO {
     private String username;
     private String password;
     private Set<String> roles;
-    private List<AccountPreviewDTO> trackedAccounts = new ArrayList<>();
+    private List<TrackedAccount> trackedAccounts = new ArrayList<>();
     private AccountPreviewDTO mainAccountPuuid = null;
 
     public UserDTO(String username, String password) {

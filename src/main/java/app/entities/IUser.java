@@ -8,8 +8,8 @@ public interface IUser {
     boolean verifyPassword(String pw);
     void addRole(Role role);
     void removeRole(String role);
-    List<String> trackAccount(String puuid);
-    List<String> stopTrackingAccount(String puuid);
+    List<TrackedAccount> trackAccount(TrackedAccount account);
+    List<TrackedAccount> stopTrackingAccount(TrackedAccount account);
     String setMainAccount(String puuid);
     String removeMainAccount(String puuid);
 }

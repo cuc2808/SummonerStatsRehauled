@@ -20,6 +20,7 @@ final class EntityRegistry {
         configuration.addAnnotatedClass(AccountIdentity.class);
         configuration.addAnnotatedClass(AccountState.class);
         configuration.addAnnotatedClass(Champion.class);
+        configuration.addAnnotatedClass(app.entities.ChampionSkin.class);
         configuration.addAnnotatedClass(MatchPreview.class);
     }
 }

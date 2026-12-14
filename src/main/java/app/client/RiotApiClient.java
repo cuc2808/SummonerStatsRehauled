@@ -27,8 +27,6 @@ public class RiotApiClient {
     private static final String URLGetAccountEntries = "https://REGION.api.riotgames.com/lol/league/v4/entries/by-puuid/PUUID?api_key=" + apiKey;
     private static final String matchHistoryURL = "https://REGION.api.riotgames.com/lol/match/v5/matches/by-puuid/PUUID/ids?start=0&count=AMOUNT&api_key=" + apiKey;
     private static final String matchURL = "https://REGION.api.riotgames.com/lol/match/v5/matches/MATCHID?api_key=" + apiKey;
-    private static final String URLGetAllChampions = "https://ddragon.leagueoflegends.com/cdn/16.17.1/data/en_US/champion.json";
-    private static final String URLGetSpecificChampion = "https://ddragon.leagueoflegends.com/cdn/16.17.1/data/en_US/champion/ID.json";
     private static final String URLGetActiveRegion = "https://europe.api.riotgames.com/riot/account/v1/region/by-game/lol/by-puuid/PUUID?api_key=" + apiKey;
 
     //ACCOUNT IDENTITY
@@ -105,28 +103,15 @@ public class RiotApiClient {
         return region.asText();
     }
 
-    //GET ALL CHAMPIONS
+    // Champion catalog requests use the current Data Dragon release.
     public List<String> getAllChampionIdWithJackson() {
-        List<String> nodeFromList = new ArrayList<>();
-        JsonNode data = apiReader.getWithJackson(URLGetAllChampions, JsonNode.class, "data");
-        if (!data.isObject()) {
-            throw new RiotApiException(HttpStatus.BAD_GATEWAY, "Data Dragon returned invalid champion data.");
-        }
-        for (JsonNode champion : data) {
-            JsonNode id = champion.get("id");
-            if (id == null || !id.isTextual() || id.asText().isBlank()) {
-                throw new RiotApiException(HttpStatus.BAD_GATEWAY, "Data Dragon returned a missing or invalid champion ID.");
-            }
-            nodeFromList.add(id.asText());
-        }
-        return nodeFromList;
+        DataDragonClient client = new DataDragonClient();
+        return client.getChampionIds(client.getLatestVersion());
     }
 
     public ChampionDTO getChampionWithId(String championId) {
-        String url = URLGetSpecificChampion;
-        String specificUrl = url.replace("ID", championId);
-        ChampionDTO championDTO = apiReader.getWithJackson(specificUrl, ChampionDTO.class, "data", championId);
-        return championDTO;
+        DataDragonClient client = new DataDragonClient();
+        return client.getChampion(client.getLatestVersion(), championId);
     }
 
     //ACCOUNT PFP

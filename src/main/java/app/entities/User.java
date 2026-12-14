@@ -28,8 +28,13 @@ public class User implements IUser {
     @ManyToMany
     private Set<Role> roles = new HashSet<>();
 
-    private List<String> trackedAccounts = new ArrayList<>();
+    @ElementCollection
+    @CollectionTable(name = "user_tracked_accounts", joinColumns = @JoinColumn(name = "user_id"))
+    @OrderColumn(name = "account_order")
+    private List<TrackedAccount> trackedAccounts = new ArrayList<>();
     private String mainAccountPuuid = null;
+    private String selectedSplashSkinId;
+    private String profilePicId;
 
     public User(String username, String password) {
         this.username = username;
@@ -58,14 +63,14 @@ public class User implements IUser {
     }
 
     @Override
-    public List<String> trackAccount(String puuid) {
-        trackedAccounts.add(puuid);
+    public List<TrackedAccount> trackAccount(TrackedAccount account) {
+        if (trackedAccounts.stream().noneMatch(existing -> existing.matches(account))) trackedAccounts.add(account);
         return trackedAccounts;
     }
 
     @Override
-    public List<String> stopTrackingAccount(String puuid) {
-        trackedAccounts.remove(puuid);
+    public List<TrackedAccount> stopTrackingAccount(TrackedAccount account) {
+        trackedAccounts.removeIf(existing -> existing.matches(account));
         return trackedAccounts;
     }
 
