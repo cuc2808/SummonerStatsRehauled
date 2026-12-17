@@ -206,7 +206,7 @@ function MainAccountCard({ account, puuid }) {
         className={styles.MainAccountButton}
         type="button"
         onClick={() =>
-          (window.location.href = `/account/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/${encodeURIComponent(account.region)}`)
+          (window.location.href = "/main-account")
         }
       >
         View Main
