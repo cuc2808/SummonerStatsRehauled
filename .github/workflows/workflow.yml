@@ -36,7 +36,7 @@ jobs:
           distribution: 'temurin'
       -
         name: Test configuration, authentication and profiles
-        run: mvn --batch-mode -Dtest=UtilsTest,ExceptionHandlersTest,SecurityRoutesTest,SchemaUpgradeTest test
+        run: mvn --batch-mode -Dtest=UtilsTest,ExceptionHandlersTest,SecurityRoutesTest,SchemaUpgradeTest,MatchPreviewDAOTest test
       -
         name: Build with Maven
         run: mvn --batch-mode --update-snapshots package -DskipTests
@@ -57,6 +57,9 @@ jobs:
           context: .
           file: ./Dockerfile
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/cuc2808/SummonerStatsRehauled
           tags: |
             cuc2808/summonerstats:latest
             cuc2808/summonerstats:sha-${{ github.sha }}

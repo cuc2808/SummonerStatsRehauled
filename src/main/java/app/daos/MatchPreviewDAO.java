@@ -15,9 +15,42 @@ public class MatchPreviewDAO implements IDAO<MatchPreview, MatchPreviewId> {
     public MatchPreview save(MatchPreview matchPreview) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            em.persist(matchPreview);
-            em.getTransaction().commit();
-            return matchPreview;
+            try {
+                // Retries and overlapping requests can save the same player's match again.
+                em.createNativeQuery("""
+                        INSERT INTO matchpreview
+                            (matchid, puuid, region, championid, win, kills, deaths, assists, gameduration, gamecreation)
+                        VALUES
+                            (:matchId, :puuid, :region, :championId, :win, :kills, :deaths, :assists, :gameDuration, :gameCreation)
+                        ON CONFLICT (matchid, puuid) DO UPDATE SET
+                            region = EXCLUDED.region,
+                            championid = EXCLUDED.championid,
+                            win = EXCLUDED.win,
+                            kills = EXCLUDED.kills,
+                            deaths = EXCLUDED.deaths,
+                            assists = EXCLUDED.assists,
+                            gameduration = EXCLUDED.gameduration,
+                            gamecreation = EXCLUDED.gamecreation
+                        """)
+                        .setParameter("matchId", matchPreview.getMatchId())
+                        .setParameter("puuid", matchPreview.getPuuid())
+                        .setParameter("region", matchPreview.getRegion())
+                        .setParameter("championId", matchPreview.getChampionId())
+                        .setParameter("win", matchPreview.isWin())
+                        .setParameter("kills", matchPreview.getKills())
+                        .setParameter("deaths", matchPreview.getDeaths())
+                        .setParameter("assists", matchPreview.getAssists())
+                        .setParameter("gameDuration", matchPreview.getGameDuration())
+                        .setParameter("gameCreation", matchPreview.getGameCreation())
+                        .executeUpdate();
+                em.getTransaction().commit();
+                return matchPreview;
+            } catch (RuntimeException exception) {
+                if (em.getTransaction().isActive()) {
+                    em.getTransaction().rollback();
+                }
+                throw exception;
+            }
         }
     }
 
