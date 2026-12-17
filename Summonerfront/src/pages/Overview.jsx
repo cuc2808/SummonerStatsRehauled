@@ -17,7 +17,7 @@ function Overview() {
     <div className={`layer-container ${styles.clipBackground} ${isLoggedIn ? styles.userOverview : ""}`}>
       {!isLoggedIn && (
         <>
-          <Background imageName={defaultWallpaper} />
+          <Background imageName={defaultWallpaper} height="70vh" />
           <GuestOverview />
         </>
       )}

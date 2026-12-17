@@ -1,28 +1,33 @@
-.content {
-  position: relative;
-  z-index: 1;
+.searchSection {
+  min-height: calc(100svh - 8rem);
+}
+
+.signupSection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+  padding-block: 2rem 4rem;
 }
 
 .exampleImage {
-  position: absolute;
-  right: 0;
-  bottom: 2rem;
-  z-index: 0;
-  width: clamp(300px, 47vw, 580px);
-  max-height: 65%;
-  object-fit: contain;
+  display: block;
+  box-sizing: border-box;
+  justify-self: end;
+  width: 100%;
+  max-width: 580px;
+  height: auto;
   border: 1px solid var(--accent);
   border-radius: 8px;
 }
 
 @media (max-width: 1100px) {
+  .signupSection {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .exampleImage {
-    position: static;
-    display: block;
-    box-sizing: border-box;
-    width: min(100%, 580px);
-    max-height: none;
-    margin-top: 1.5rem;
+    justify-self: start;
   }
 }
 
