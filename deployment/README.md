@@ -158,10 +158,18 @@ Stop Watchtower. Ved Nginx-fejl gendannes den gemte konfiguration, hvorefter
 Genstart aldrig PostgreSQL med en tom datamappe, og brug ikke `down -v`, `prune`
 eller en ny Compose-fil, der ændrer databasevolumen.
 
-Det gamle backendimage kan genvælges uden at ændre databaseservicen:
+Vælg et rollback-image, der understøtter databasens aktuelle skema. Efter migreringen
+af `matchpreview` skal backendens datamodel bruge både `matchid` og `puuid` som nøgle.
+Det arkiverede image fra før frontenddeploymenten bruger kun `matchid` og bør derfor
+ikke genindsættes efter denne migrering. Den sammensatte nøgle skal bevares, når
+samme kamp er gemt for flere spillere.
+
+Et kompatibelt publiceret image kan vælges uden at ændre databaseservicen. Erstat
+pladsholderen med det kontrollerede commit for den ønskede version:
 
 ```sh
-sudo env SUMMONERSTATS_BACKEND_IMAGE=summonerstats-backend-before-frontend:local docker compose up -d --no-deps summonerstats
+compatible_backend_image='cuc2808/summonerstats:sha-INDSAET_KOMPATIBELT_COMMIT'
+sudo env SUMMONERSTATS_BACKEND_IMAGE="$compatible_backend_image" docker compose up -d --no-deps summonerstats
 ```
 
 Hvis imaget ikke længere findes lokalt, indlæses først `backups/backend-before-frontend.tar`
