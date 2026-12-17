@@ -46,14 +46,14 @@
     margin: 0;
 }
 
-/* Hover */
+
 
 .champCard:hover {
     z-index: 10;
     border-color: #f0e6d2;
 }
 
-/* Abilities */
+
 
 .champCard {
     position: relative;
@@ -94,7 +94,7 @@
     z-index: 101;
 }
 
-/* Pil der peger op mod champion */
+
 
 .abilityContainer::before {
     content: "";
@@ -114,7 +114,7 @@
     transform: translateX(-50%) rotate(45deg);
 }
 
-/* Usynlig bro mellem kort og ability-panel */
+
 
 .abilityContainer::after {
     content: "";
@@ -127,7 +127,7 @@
     height: 10px;
 }
 
-/* Vis abilities efter 1,5 sekunder */
+
 
 .champCard:hover .abilityContainer {
     opacity: 1;
