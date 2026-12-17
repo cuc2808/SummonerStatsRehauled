@@ -10,6 +10,7 @@
 }
 
 .champCard {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -43,4 +44,93 @@
     font-size: 12px;
     color: #c8aa6e;
     margin: 0;
+}
+
+/* Hover */
+
+.champCard:hover {
+    z-index: 10;
+    border-color: #f0e6d2;
+}
+
+/* Abilities */
+
+.champCard {
+    position: relative;
+    overflow: visible;
+    z-index: 1;
+}
+
+.champCard:hover {
+    z-index: 100;
+    border-color: #f0e6d2;
+}
+
+.abilityContainer {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+
+    width: max-content;
+    padding: 12px;
+
+    background-color: #111827;
+    border: 1px solid #c8aa6e;
+    border-radius: 8px;
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: opacity 0.2s ease,
+                visibility 0.2s ease;
+
+    z-index: 101;
+}
+
+/* Pil der peger op mod champion */
+
+.abilityContainer::before {
+    content: "";
+    position: absolute;
+
+    top: -7px;
+    left: 50%;
+
+    width: 12px;
+    height: 12px;
+
+    background-color: #111827;
+
+    border-top: 1px solid #c8aa6e;
+    border-left: 1px solid #c8aa6e;
+
+    transform: translateX(-50%) rotate(45deg);
+}
+
+/* Usynlig bro mellem kort og ability-panel */
+
+.abilityContainer::after {
+    content: "";
+    position: absolute;
+
+    top: -10px;
+    left: 0;
+
+    width: 100%;
+    height: 10px;
+}
+
+/* Vis abilities efter 1,5 sekunder */
+
+.champCard:hover .abilityContainer {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.2s;
 }
