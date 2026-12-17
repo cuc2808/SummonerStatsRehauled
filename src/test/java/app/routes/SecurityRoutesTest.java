@@ -1,6 +1,7 @@
 package app.routes;
 
 import app.config.ExceptionHandlers;
+import app.config.ApiCors;
 import app.config.HibernateConfig;
 import app.daos.UserDAO;
 import app.daos.UserProfileDAO;
@@ -60,6 +61,7 @@ class SecurityRoutesTest {
         SecurityController controller = new SecurityController(new UserDAO(), ISSUER, 3600000, SECRET_KEY);
         SecurityRoutes routes = new SecurityRoutes(controller);
         app = Javalin.create(config -> {
+            ApiCors.configure(config);
             config.router.apiBuilder(routes.getSecurityRoutes());
             config.router.apiBuilder(routes.getSecuredRoutes());
             config.router.apiBuilder(new UserProfileRoutes(new UserProfileController(new UserProfileDAO(testEmf))).getRoutes());
@@ -85,6 +87,43 @@ class SecurityRoutesTest {
         HibernateConfig.emf = previousEmf;
         database.stop();
         RestAssured.reset();
+    }
+
+    @Test
+    void browserProfileSavesReturnSuccessWithTheUpdatedData() {
+        try (var em = testEmf.createEntityManager()) {
+            em.getTransaction().begin();
+            em.persist(new AccountIdentity("browser-main-puuid", "BrowserPlayer", "TEST", "eun1"));
+            em.getTransaction().commit();
+        }
+        int index = 0;
+        for (String origin : new String[]{"https://summonerstats.com", "https://www.summonerstats.com", "http://localhost:5173"}) {
+            String token = given().contentType(ContentType.JSON)
+                    .body(new UserDTO("browser-profile-owner-" + index++, "test-password"))
+                    .post("/auth/register").then().statusCode(200).extract().path("token");
+
+            given().header("Origin", origin).header("Authorization", "Bearer " + token)
+                    .contentType(ContentType.JSON).body("{\"puuid\":\"browser-main-puuid\"}")
+                    .put("/user/me/main-account").then().statusCode(200)
+                    .header("Access-Control-Allow-Origin", equalTo(origin))
+                    .body("mainAccountPuuid", equalTo("browser-main-puuid"))
+                    .body("mainAccount.region", equalTo("eun1"));
+            given().header("Origin", origin).header("Authorization", "Bearer " + token)
+                    .contentType(ContentType.JSON)
+                    .body("{\"gameName\":\"BrowserPlayer\",\"tagLine\":\"TEST\",\"region\":\"EUN1\"}")
+                    .post("/user/me/tracked-accounts").then().statusCode(200)
+                    .body("size()", equalTo(1)).body("[0].region", equalTo("eun1"));
+            given().header("Origin", origin).header("Authorization", "Bearer " + token)
+                    .contentType(ContentType.JSON).body("{\"displayName\":\"Saved profile\",\"profilePicId\":\"29\"}")
+                    .put("/user/me").then().statusCode(200).body("displayName", equalTo("Saved profile"));
+            given().header("Origin", origin).header("Authorization", "Bearer " + token)
+                    .get("/user/me").then().statusCode(200)
+                    .body("displayName", equalTo("Saved profile"))
+                    .body("mainAccountPuuid", equalTo("browser-main-puuid"))
+                    .body("trackedAccounts.size()", equalTo(1));
+        }
+        given().header("Origin", "https://summonerstats.com").contentType(ContentType.JSON)
+                .body("{\"puuid\":\"browser-main-puuid\"}").put("/user/me/main-account").then().statusCode(401);
     }
 
     @Test

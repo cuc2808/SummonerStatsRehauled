@@ -55,9 +55,7 @@ public class ApplicationConfig {
             config.router.apiBuilder(championRoutes.getChampionRoutes());
             config.router.apiBuilder(splashRoutes.getRoutes());
             config.router.apiBuilder(userProfileRoutes.getRoutes());
-            config.bundledPlugins.enableCors(corsPluginConfig -> corsPluginConfig.addRule(rule -> {
-                rule.allowHost("http://localhost:5173");
-            }));
+            ApiCors.configure(config);
         });
         ExceptionHandlers.register(app);
         app.beforeMatched(securityController::authenticate); // check if there is a valid token in the header
