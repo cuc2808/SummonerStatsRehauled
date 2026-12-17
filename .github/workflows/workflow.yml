@@ -36,7 +36,7 @@ jobs:
           distribution: 'temurin'
       -
         name: Test configuration, authentication and profiles
-        run: mvn --batch-mode -Dtest=UtilsTest,ExceptionHandlersTest,SecurityRoutesTest,SchemaUpgradeTest,MatchPreviewDAOTest,RiotRequestBudgetTest,MatchResponseCacheTest,ChampionCatalogTest test
+        run: mvn --batch-mode -Dtest=UtilsTest,ExceptionHandlersTest,SecurityRoutesTest,SchemaUpgradeTest,MatchPreviewDAOTest,AccountSnapshotDAOTest,RiotRequestBudgetTest,MatchResponseCacheTest,ChampionCatalogTest test
       -
         name: Build with Maven
         run: mvn --batch-mode --update-snapshots package -DskipTests

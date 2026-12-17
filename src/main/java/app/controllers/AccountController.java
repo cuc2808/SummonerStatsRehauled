@@ -3,6 +3,7 @@ package app.controllers;
 import io.javalin.http.HttpStatus;
 import app.client.RiotApiClient;
 import app.daos.AccountEntriesDAO;
+import app.daos.AccountSnapshotDAO;
 import app.daos.AccountIdentityDAO;
 import app.daos.AccountStateDAO;
 import app.daos.MatchPreviewDAO;
@@ -18,13 +19,10 @@ import app.service.AccountService;
 import app.exceptions.ApiException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.javalin.http.Context;
-import jakarta.persistence.EntityManagerFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +38,7 @@ public class AccountController implements IAccountController {
     private AccountIdentityDAO accountIdentityDAO = new AccountIdentityDAO();
     private AccountStateDAO accountStateDAO = new AccountStateDAO();
     private AccountEntriesDAO accountEntriesDAO = new AccountEntriesDAO();
+    private final AccountSnapshotDAO accountSnapshotDAO = new AccountSnapshotDAO();
     private AccountService accountService = new AccountService();
     private static final Set<String> SUPPORTED_REGIONS = Set.of(
             "br1", "eun1", "euw1", "jp1", "kr", "la1", "la2", "na1",
@@ -55,37 +54,32 @@ public class AccountController implements IAccountController {
         AccountIdentityDTO identityDTO = riotApiClient.getRiotAccountFromGameNameTaglineAndRegion(riotApiClient.getContinentFromRegion(region), gameName, tagLine);
         identityDTO.setRegion(region);
 
+        saveFetchedAccount(ctx, identityDTO);
+    }
+
+    private void saveFetchedAccount(Context ctx, AccountIdentityDTO identityDTO) {
+        String region = identityDTO.getRegion();
         String puuid = identityDTO.getPuuid();
+        // Verify the requested platform and fetch everything before changing the cached region.
         AccountStateDTO stateDTO = riotApiClient.getAccountState(puuid, region);
         AccountEntriesDTO[] entriesDTOs = riotApiClient.getAccountEntries(puuid, region);
-
         AccountIdentity identity = accountMapper.toEntity(identityDTO);
         AccountState state = accountMapper.toEntity(stateDTO);
         AccountEntries[] entries = accountMapper.toEntity(entriesDTOs);
-
-        String[] matchIds = riotApiClient.getMatchHistory(riotApiClient.getContinentFromRegion(region), puuid, "20");
-        List<MatchDTO> matchHistory = riotApiClient.getMatchHistoryInMatchDTOs(matchIds, riotApiClient.getContinentFromRegion(region));
-        Set<MatchPreview> matchPreviewList = new HashSet<>();
+        String continent = riotApiClient.getContinentFromRegion(region);
+        String[] matchIds = riotApiClient.getMatchHistory(continent, puuid, "20");
+        List<MatchDTO> matchHistory = riotApiClient.getMatchHistoryInMatchDTOs(matchIds, continent);
+        Set<MatchPreview> previews = new HashSet<>();
         for (MatchDTO match : matchHistory) {
             MatchPreview preview = matchMapper.toEntity(match, puuid);
             preview.setRegion(region);
-            matchPreviewDAO.save(preview);
-            matchPreviewList.add(preview);
+            previews.add(preview);
         }
 
-        accountIdentityDAO.save(identity);
-        accountStateDAO.save(state);
-        for (AccountEntries entry : entries) {
-            accountEntriesDAO.save(entry);
-        }
-
-        AccountStatisticsDTO accountStatisticsDTO = accountService.OverallStatisticsCalculator(entries);
-
-        //Hibernate finds id's
-        AccountOverviewDTO accountOverviewDTO = new AccountOverviewDTO(identity, entries, state, matchIds, matchPreviewList, accountStatisticsDTO);
-
-       logger.info("DB - ACCOUNT ADDED : {}#{}, REGION {}", gameName, tagLine, region);
-        ctx.status(HttpStatus.OK).json(accountOverviewDTO);
+        accountSnapshotDAO.save(identity, state, entries, previews);
+        AccountStatisticsDTO statistics = accountService.OverallStatisticsCalculator(entries);
+        ctx.status(HttpStatus.OK).json(new AccountOverviewDTO(identity, entries, state, matchIds, previews, statistics));
+        logger.info("DB - ACCOUNT SAVED: {}#{}, REGION {}", identity.getGameName(), identity.getTagLine(), region);
     }
 
     @Override
@@ -146,52 +140,7 @@ public class AccountController implements IAccountController {
                     "Account has not been added yet. Find the account before updating it.");
         }
 
-        AccountStateDTO stateDTO = riotApiClient.getAccountState(puuid, region);
-        AccountEntriesDTO[] entriesDTOs = riotApiClient.getAccountEntries(puuid, region);
-
-        AccountIdentity identity = accountMapper.toEntity(identityDTO);
-        AccountState state = accountMapper.toEntity(stateDTO);
-        AccountEntries[] entries = accountMapper.toEntity(entriesDTOs);
-
-        String[] matchIds = riotApiClient.getMatchHistory(riotApiClient.getContinentFromRegion(region), puuid, "20");
-        List<MatchDTO> matchHistory = riotApiClient.getMatchHistoryInMatchDTOs(matchIds, riotApiClient.getContinentFromRegion(region));
-
-
-        Set<AccountEntries> existingEntries = accountEntriesDAO.getByPuuid(identity.getPuuid());
-        matchPreviewDAO.deleteByPuuid(identity.getPuuid());
-
-
-        identity.setId(existingIdentity.getId());
-        state.setId(existingState.getId());
-        for (AccountEntries existingEntry : existingEntries) {
-            for (AccountEntries entry : entries) {
-                if(existingEntry.getQueueType().equals(entry.getQueueType())) {
-                    entry.setId(existingEntry.getId());
-                }
-            }
-        }
-
-
-
-        accountIdentityDAO.update(identity);
-        accountStateDAO.update(state);
-        for (AccountEntries entry : entries) {
-            accountEntriesDAO.update(entry);
-        }
-        Set<MatchPreview> matchPreviewList = new HashSet<>();
-        for (MatchDTO match : matchHistory) {
-            MatchPreview preview = matchMapper.toEntity(match, puuid);
-            preview.setRegion(region);
-            matchPreviewDAO.save(preview);
-            matchPreviewList.add(preview);
-        }
-
-        AccountStatisticsDTO accountStatisticsDTO = accountService.OverallStatisticsCalculator(entries);
-
-        AccountOverviewDTO accountOverviewDTO = new AccountOverviewDTO(identity, entries, state, matchIds, matchPreviewList, accountStatisticsDTO);
-
-        logger.info("DB - ACCOUNT UPDATED: {}#{}, REGION {}", gameName, tagLine, region);
-        ctx.status(HttpStatus.OK).json(accountOverviewDTO);
+        saveFetchedAccount(ctx, identityDTO);
     }
 
     private AccountSearchDTO validateSearch(AccountSearchDTO search) {
