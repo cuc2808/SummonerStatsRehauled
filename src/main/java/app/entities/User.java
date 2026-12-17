@@ -34,7 +34,9 @@ public class User implements IUser {
     private List<TrackedAccount> trackedAccounts = new ArrayList<>();
     private String mainAccountPuuid = null;
     private String selectedSplashSkinId;
+    private String mainAccountSplashSkinId;
     private String profilePicId;
+    private String displayName;
 
     public User(String username, String password) {
         this.username = username;

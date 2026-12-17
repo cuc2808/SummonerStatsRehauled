@@ -1,12 +1,13 @@
 import { Outlet, useLocation, useNavigate, NavLink } from "react-router";
 import Navbar from "./Navbar";
 import BurgerMenu from "./BurgerMenu";
+import ProfileProvider from "./ProfileProvider";
 
 function Layout() {
 const location = useLocation();
 
     return (
-        <>
+        <ProfileProvider>
             <Navbar/>
 
             <div className="pageLayout">
@@ -18,7 +19,7 @@ const location = useLocation();
 
 
             <footer>This is a footer</footer>
-        </>
+        </ProfileProvider>
     );
 
 }

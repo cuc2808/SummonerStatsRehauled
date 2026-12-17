@@ -1,8 +1,9 @@
 import logo from "../assets/logo.svg";
 import userIcon from "../assets/icons/user.svg";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { NavLink } from "react-router-dom";
 import styles from "../styles/Navbar.module.css";
+import { ProfileContext, profileIconUrl } from "./ProfileContext";
 
 function Navbar() {
 
@@ -32,6 +33,7 @@ function Navbar() {
 export default Navbar;
 
 function ProfileDropdown() {
+    const { user, profile } = useContext(ProfileContext);
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
 
@@ -62,11 +64,12 @@ function ProfileDropdown() {
             >
                 <img
                     className={styles.profileIcon}
-                    src={userIcon}
+                    src={profile?.profilePicId != null ? profileIconUrl(profile.profilePicId) : userIcon}
+                    onError={(event) => { event.currentTarget.src = userIcon; }}
                     alt=""
                     aria-hidden="true"
                 />
-                <span>{JSON.parse(localStorage.getItem("user")).username || "Profile"}</span>
+                <span>{profile?.displayName || user?.username || "Profile"}</span>
             </button>
             {isOpen && (
                 <ul className={styles.dropdownMenu}>

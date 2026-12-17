@@ -1,32 +1,24 @@
-import { useLayoutEffect, useRef } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import RegionOptions from "../components/RegionOptions";
 import styles from "../styles/UserOverview.module.css";
+import { ProfileContext, profileIconUrl } from "../components/ProfileContext";
+import { findAccountApi } from "../services/ApiClient";
+import AccountSummary from "../components/AccountSummary";
+import { Link } from "react-router-dom";
 
 export default function UserOverview() {
   const nameRef = useRef(null);
   const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const { profile, loading: profileLoading, error: profileError, splashError } = useContext(ProfileContext);
   const username = user.username || "User";
-  const displayName = user.displayName || "";
-  const userIcon = user.icon || "";
-  const mainAccount = user.mainAccount || null;
-  const hasMainAccount = Boolean(mainAccount);
-  const unknownUserIcon =
-    "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/29.png";
-    const mainAccountName = mainAccount?.gameName || null;
-  const mainAccountIcon =
-    mainAccount?.profileIconId != null
-      ? `https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/${mainAccount.profileIconId}.png`
-      : unknownUserIcon;
-  const trackedAccounts = user.trackedAccounts || [];
-  const mainAccountRank = mainAccount?.rank || null;
-  const mainAccountDivision = mainAccount?.division || null;
-  const mainAccountLeaguePoints = mainAccount?.leaguePoints || null;
-  const mainAccountWR = mainAccount?.winRate || null;
-  const mainAccountWins = mainAccount?.wins || null;
-  const mainAccountLosses = mainAccount?.losses || null;
+  const displayName = profile?.displayName || "";
+  const userIcon = profile?.profilePicId != null ? profileIconUrl(profile.profilePicId) : "";
+  const mainAccount = profile?.mainAccount || null;
+  const mainAccountName = mainAccount?.gameName || null;
+  const trackedAccounts = profile?.trackedAccounts || [];
   const trackedAccountsSearchQuery = "";
   const trackedAccountsSearchResults = trackedAccounts.filter((account) =>
-    account.toLowerCase().includes(trackedAccountsSearchQuery.toLowerCase()),
+    `${account.gameName}#${account.tagLine}`.toLowerCase().includes(trackedAccountsSearchQuery.toLowerCase()),
   );
 
   useLayoutEffect(() => {
@@ -72,6 +64,8 @@ export default function UserOverview() {
           Scout your progress and manage your profile, main account, and tracked
           accounts.
         </p>
+        {profileError && <p role="alert">{profileError}</p>}
+        {splashError && <p role="alert">{splashError}</p>}
         <section className={styles.profileCard} aria-label="User profile">
           <div className={styles.userInfo}>
             <div className={styles.profileAvatar} aria-hidden="true">
@@ -89,14 +83,12 @@ export default function UserOverview() {
           <div className={styles.accountColumns}>
             <div className={styles.accountColumn}>
               <p className="GoldText">MAIN ACCOUNT</p>
-              <p>{mainAccountName || "None"}</p>
+              <p>{profileLoading ? "Loading..." : profileError ? "Unavailable" : mainAccountName || (profile?.mainAccountPuuid ? "Unavailable" : "None")}</p>
             </div>
             <div className={styles.accountColumn}>
               <p className="MutedText">TRACKED ACCOUNTS</p>
               <p>
-                {trackedAccounts.length > 0
-                  ? trackedAccounts.join(", ")
-                  : "None"}
+                {profileLoading ? "Loading..." : profileError ? "Unavailable" : trackedAccounts.length}
               </p>
             </div>
           </div>
@@ -111,102 +103,60 @@ export default function UserOverview() {
         <br />
         <p className="GoldText">MAIN ACCOUNT</p>
         <br />
-        <section
-          className={`${styles.mainAccountCard} ${!mainAccount ? styles.missingMainCard : ""}`}
-        >
-          <img
-            src={mainAccountIcon}
-            alt={mainAccountName ? `${mainAccountName} icon` : "User icon"}
-            className={styles.mainAccountIcon}
-            aria-hidden={!hasMainAccount}
+        {profileLoading ? (
+          <section className={styles.mainAccountCard} aria-live="polite">Loading main account...</section>
+        ) : profileError ? (
+          <section className={styles.mainAccountCard}>Main account unavailable.</section>
+        ) : mainAccount ? (
+          <MainAccountCard
+            key={JSON.stringify([profile.mainAccountPuuid, mainAccount.gameName, mainAccount.tagLine, mainAccount.region])}
+            account={mainAccount}
+            puuid={profile.mainAccountPuuid}
           />
-          <div className={styles.mainAccountInfo} aria-hidden={!hasMainAccount}>
-            <div className={styles.mainAccountInfoText}>
-              <h3 className="MutedText">{mainAccountName || "Main Account"}</h3>
-              {hasMainAccount ? (
-                mainAccount.tagLine && (
-                  <p className="MutedText">#{mainAccount.tagLine}</p>
-                )
-              ) : (
+        ) : profile?.mainAccountPuuid ? (
+          <section className={styles.mainAccountCard}><p role="alert">Your saved main account could not be found.</p></section>
+        ) : (
+          <section className={`${styles.mainAccountCard} ${styles.missingMainCard}`}>
+            <img
+              src={profileIconUrl(29)}
+              alt=""
+              aria-hidden="true"
+              className={styles.mainAccountIcon}
+            />
+            <div className={styles.mainAccountInfo} aria-hidden="true">
+              <div className={styles.mainAccountInfoText}>
+                <h3 className="MutedText">Main Account</h3>
                 <p className="MutedText">#TAG</p>
-              )}
+              </div>
+              <div className={styles.mainAccountInfoText}>
+                <p className="MutedText">EUW ·</p>
+                <p className="MutedText">Level 999</p>
+              </div>
             </div>
-            <div className={styles.mainAccountInfoText}>
-              {hasMainAccount ? (
-                <>
-                  {mainAccount.region && (
-                    <p className="MutedText">{mainAccount.region} ·</p>
-                  )}
-                  {mainAccount.summonerLevel != null && (
-                    <p className="MutedText">
-                      Level {mainAccount.summonerLevel}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <>
-                  <p className="MutedText">EUW ·</p>
-                  <p className="MutedText">Level 999</p>
-                </>
-              )}
+            <div className={styles.mainAccountRankInfo} aria-hidden="true">
+              <div className={styles.mainAccountInfoText}>
+                <p className={styles.queueType}>RANKED SOLO/DUO</p>
+              </div>
+              <div className={styles.mainAccountInfoText}>
+                <h3 className={styles.mainAccountRank}>Rank unavailable</h3>
+              </div>
+              <div className={styles.mainAccountInfoText}>
+                <p className="GoldText">N/A LP</p>
+              </div>
             </div>
-          </div>
-          <div
-            className={styles.mainAccountRankInfo}
-            aria-hidden={!hasMainAccount}
-          >
-            <div className={styles.mainAccountInfoText}>
-              <p className={styles.queueType}>RANKED SOLO/DUO</p>
+            <div className={styles.mainAccountRankInfo} aria-hidden="true">
+              <div className={styles.mainAccountInfoText}>
+                <h4>N/A win rate</h4>
+              </div>
+              <div className={styles.mainAccountInfoText}>
+                <p className={styles.queueType}>N/A W / L</p>
+              </div>
             </div>
-            <div className={styles.mainAccountInfoText}>
-              <h3 className={styles.mainAccountRank}>
-                {mainAccountRank + mainAccountDivision || "Unranked N/A"}
-              </h3>
-            </div>
-            <div className={styles.mainAccountInfoText}>
-              <p className="GoldText">
-                {mainAccountLeaguePoints != null
-                  ? `${mainAccountLeaguePoints} LP`
-                  : "N/A LP"}
-              </p>
-            </div>
-          </div>
-          <div
-            className={styles.mainAccountRankInfo}
-            aria-hidden={!hasMainAccount}
-          >
-            <div className={styles.mainAccountInfoText}>
-              <h4>
-                {mainAccountWR != null
-                  ? `${mainAccountWR}% win rate`
-                  : "N/A win rate"}
-              </h4>
-            </div>
-            <div className={styles.mainAccountInfoText}>
-              <p className={styles.queueType}>
-                {mainAccountWins != null && mainAccountLosses != null
-                  ? `${mainAccountWins}W / ${mainAccountLosses}L`
-                  : "N/A W / L"}
-              </p>
-            </div>
-          </div>
-          {hasMainAccount && (
-            <button
-              className={styles.MainAccountButton}
-              type="button"
-              onClick={() =>
-                (window.location.href = `/profile/${mainAccountName}`)
-              }
-            >
-              View Main
-            </button>
-          )}
-          {!hasMainAccount && (
             <div className={styles.missingMainOverlay}>
               <p>You haven't set a main account yet.</p>
             </div>
-          )}
-        </section>
+          </section>
+        )}
         <h2>Tracked Accounts</h2>
         <p className="MutedText">
           Here are the accounts you are currently tracking.
@@ -226,9 +176,12 @@ export default function UserOverview() {
         </form>
         <div className={styles.trackedAccountsResults}>
           {trackedAccountsSearchResults.length > 0 ? (
-            <ul>
+            <ul className={styles.trackedAccountsList}>
               {trackedAccountsSearchResults.map((account) => (
-                <li key={account}>{account}</li>
+                <TrackedAccountCard
+                  key={JSON.stringify([account.gameName, account.tagLine, account.region])}
+                  account={account}
+                />
               ))}
             </ul>
           ) : (
@@ -238,4 +191,78 @@ export default function UserOverview() {
       </div>
     </div>
   );
+}
+
+function MainAccountCard({ account, puuid }) {
+  const { details, error } = useAccountDetails(account, puuid);
+
+  if (error) return <section className={styles.mainAccountCard}><p role="alert">{error}</p></section>;
+  if (!details) return <section className={styles.mainAccountCard} aria-live="polite">Loading main account...</section>;
+
+  return (
+    <section className={styles.mainAccountCard}>
+      <AccountSummary account={account} details={details} />
+      <button
+        className={styles.MainAccountButton}
+        type="button"
+        onClick={() =>
+          (window.location.href = `/account/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/${encodeURIComponent(account.region)}`)
+        }
+      >
+        View Main
+      </button>
+    </section>
+  );
+}
+
+function TrackedAccountCard({ account }) {
+  const { details, error } = useAccountDetails(account);
+
+  return (
+    <li className={styles.trackedAccountItem}>
+      {details ? (
+        <AccountSummary account={account} details={details} />
+      ) : (
+        <div className={styles.trackedAccountStatus}>
+          <strong>{account.gameName}#{account.tagLine}</strong> ({account.region.toUpperCase()})
+          {error ? <p role="alert">{error}</p> : <p aria-live="polite">Loading account...</p>}
+        </div>
+      )}
+      <Link
+        className={styles.trackedAccountLink}
+        to={`/account/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/${encodeURIComponent(account.region)}`}
+        aria-label={`View ${account.gameName}#${account.tagLine} (${account.region.toUpperCase()})`}
+      >
+        View Account
+      </Link>
+    </li>
+  );
+}
+
+function useAccountDetails(account, puuid) {
+  const [details, setDetails] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const accountLabel = puuid ? "main account" : "tracked account";
+    async function loadAccount() {
+      try {
+        const response = await findAccountApi(account.gameName, account.tagLine, account.region, controller.signal);
+        if (!response.ok) throw new Error(`Could not load ${accountLabel} (HTTP ${response.status}).`);
+        const data = await response.json();
+        if (puuid && (!data.accountIdentity || data.accountIdentity.puuid !== puuid)) {
+          throw new Error("The returned account does not match your main account.");
+        }
+        if (!Array.isArray(data.accountEntries)) throw new Error(`${puuid ? "Main" : "Tracked"} account ranked data is unavailable.`);
+        if (!controller.signal.aborted) setDetails(data);
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err.message);
+      }
+    }
+    loadAccount();
+    return () => controller.abort();
+  }, [account.gameName, account.tagLine, account.region, puuid]);
+
+  return { details, error };
 }

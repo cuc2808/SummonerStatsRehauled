@@ -3,9 +3,15 @@ package app.routes;
 import app.config.ExceptionHandlers;
 import app.config.HibernateConfig;
 import app.daos.UserDAO;
+import app.daos.UserProfileDAO;
+import app.daos.SplashPreferenceDAO;
+import app.controllers.UserProfileController;
+import app.controllers.SplashPreferenceController;
 import app.dtos.UserDTO;
 import app.entities.Role;
 import app.entities.User;
+import app.entities.ChampionSkin;
+import app.entities.account.AccountIdentity;
 import app.security.SecurityController;
 import app.security.SecurityMessages;
 import app.security.TokenSecurity;
@@ -41,6 +47,8 @@ class SecurityRoutesTest {
         testEmf = new Configuration()
                 .addAnnotatedClass(User.class)
                 .addAnnotatedClass(Role.class)
+                .addAnnotatedClass(AccountIdentity.class)
+                .addAnnotatedClass(ChampionSkin.class)
                 .setProperty("hibernate.connection.driver_class", "org.postgresql.Driver")
                 .setProperty("hibernate.connection.url", database.getJdbcUrl())
                 .setProperty("hibernate.connection.username", database.getUsername())
@@ -54,6 +62,8 @@ class SecurityRoutesTest {
         app = Javalin.create(config -> {
             config.router.apiBuilder(routes.getSecurityRoutes());
             config.router.apiBuilder(routes.getSecuredRoutes());
+            config.router.apiBuilder(new UserProfileRoutes(new UserProfileController(new UserProfileDAO(testEmf))).getRoutes());
+            config.router.apiBuilder(new SplashPreferenceRoutes(new SplashPreferenceController(new SplashPreferenceDAO(testEmf))).getRoutes());
         });
         ExceptionHandlers.register(app);
         app.beforeMatched(controller::authenticate);
@@ -75,6 +85,127 @@ class SecurityRoutesTest {
         HibernateConfig.emf = previousEmf;
         database.stop();
         RestAssured.reset();
+    }
+
+    @Test
+    void mainAndTrackedAccountsAreSavedForTheAuthenticatedUser() {
+        try (var em = testEmf.createEntityManager()) {
+            em.getTransaction().begin();
+            em.persist(new AccountIdentity("main-puuid", "Name", "123", "eun1"));
+            em.getTransaction().commit();
+        }
+        String token = given().contentType(ContentType.JSON)
+                .body(new UserDTO("account-owner", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+        String otherToken = given().contentType(ContentType.JSON)
+                .body(new UserDTO("other-account-owner", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"puuid\":\"main-puuid\"}").put("/user/me/main-account").then()
+                .statusCode(200).body("mainAccountPuuid", equalTo("main-puuid"))
+                .body("mainAccount.gameName", equalTo("Name")).body("mainAccount.region", equalTo("eun1"));
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"puuid\":\"unknown\"}").put("/user/me/main-account").then().statusCode(404);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"puuid\":\" \"}").put("/user/me/main-account").then().statusCode(400);
+
+        for (int i = 0; i < 2; i++) {
+            given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                    .body("{\"gameName\":\"Name\",\"tagLine\":\"123\",\"region\":\"EUN1\"}")
+                    .post("/user/me/tracked-accounts").then().statusCode(200)
+                    .body("size()", equalTo(1)).body("[0].region", equalTo("eun1"));
+        }
+        given().header("Authorization", "Bearer " + token).get("/user/me").then()
+                .statusCode(200).body("mainAccountPuuid", equalTo("main-puuid"))
+                .body("trackedAccounts.size()", equalTo(1));
+        given().header("Authorization", "Bearer " + otherToken).get("/user/me").then()
+                .statusCode(200).body("mainAccount", nullValue()).body("trackedAccounts.size()", equalTo(0));
+        given().contentType(ContentType.JSON).body("{\"puuid\":\"main-puuid\"}")
+                .put("/user/me/main-account").then().statusCode(401);
+        given().header("Authorization", "Bearer " + token).delete("/user/me/main-account").then()
+                .statusCode(200).body("mainAccountPuuid", nullValue()).body("trackedAccounts.size()", equalTo(1));
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"puuid\":\"main-puuid\"}").put("/user/me/main-account").then()
+                .statusCode(200).body("mainAccountPuuid", equalTo("main-puuid"));
+        given().delete("/user/me/main-account").then().statusCode(401);
+    }
+
+    @Test
+    void mainAccountSplashIsIndependentAndRemainsAfterAccountRemoval() {
+        try (var em = testEmf.createEntityManager()) {
+            em.getTransaction().begin();
+            em.persist(new ChampionSkin("103000", "Ahri", "Ahri", 0));
+            em.persist(new ChampionSkin("103001", "Ahri", "Midnight Ahri", 1));
+            em.persist(new AccountIdentity("splash-puuid", "Splash", "123", "eun1"));
+            em.getTransaction().commit();
+        }
+        String token = given().contentType(ContentType.JSON)
+                .body(new UserDTO("splash-owner", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+        String otherToken = given().contentType(ContentType.JSON)
+                .body(new UserDTO("other-splash-owner", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"puuid\":\"splash-puuid\"}").put("/user/me/main-account").then().statusCode(200);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"skinId\":\"103000\"}").put("/user/me/splash").then().statusCode(200);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"skinId\":\"103001\"}").put("/user/me/main-account/splash").then()
+                .statusCode(200).body("skin.id", equalTo("103001"));
+        given().header("Authorization", "Bearer " + token).get("/user/me/splash").then()
+                .statusCode(200).body("skin.id", equalTo("103000"));
+        given().header("Authorization", "Bearer " + otherToken).get("/user/me/main-account/splash").then()
+                .statusCode(200).body("skin", nullValue());
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"skinId\":\"unknown\"}").put("/user/me/main-account/splash").then().statusCode(404);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"skinId\":\" \"}").put("/user/me/main-account/splash").then().statusCode(400);
+        given().header("Authorization", "Bearer " + token).delete("/user/me/main-account").then().statusCode(200);
+        given().header("Authorization", "Bearer " + token).get("/user/me/main-account/splash").then()
+                .statusCode(200).body("skin.id", equalTo("103001"));
+        given().header("Authorization", "Bearer " + token).delete("/user/me/main-account/splash").then()
+                .statusCode(200).body("skin", nullValue());
+        given().header("Authorization", "Bearer " + token).get("/user/me/splash").then()
+                .statusCode(200).body("skin.id", equalTo("103000"));
+        given().get("/user/me/main-account/splash").then().statusCode(401);
+    }
+
+    @Test
+    void profileChangesArePersistedForTheAuthenticatedUser() {
+        String token = given().contentType(ContentType.JSON)
+                .body(new UserDTO("profile-user", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+        String otherToken = given().contentType(ContentType.JSON)
+                .body(new UserDTO("other-profile-user", "test-password"))
+                .post("/auth/register").then().statusCode(200).extract().path("token");
+
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"  My name  \",\"profilePicId\":\"29\"}")
+                .put("/user/me").then().statusCode(200)
+                .body("displayName", equalTo("My name")).body("profilePicId", equalTo("29"));
+
+        given().header("Authorization", "Bearer " + token).get("/user/me").then()
+                .statusCode(200).body("displayName", equalTo("My name")).body("profilePicId", equalTo("29"));
+        given().header("Authorization", "Bearer " + otherToken).get("/user/me").then()
+                .statusCode(200).body("displayName", nullValue()).body("profilePicId", nullValue());
+
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"  \",\"profilePicId\":\"29\"}")
+                .put("/user/me").then().statusCode(400);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"" + "a".repeat(33) + "\",\"profilePicId\":\"29\"}")
+                .put("/user/me").then().statusCode(400);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"valid\",\"profilePicId\":\"invalid\"}")
+                .put("/user/me").then().statusCode(400);
+        given().header("Authorization", "Bearer " + token).get("/user/me").then()
+                .statusCode(200).body("displayName", equalTo("My name")).body("profilePicId", equalTo("29"));
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON)
+                .body("{\"displayName\":\"New name\",\"profilePicId\":null}")
+                .put("/user/me").then().statusCode(200).body("profilePicId", nullValue());
+        given().get("/user/me").then().statusCode(401);
     }
 
     @Test

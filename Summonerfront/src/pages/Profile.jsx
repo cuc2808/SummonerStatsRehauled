@@ -1,12 +1,32 @@
-import styles from '../styles/Profile.module.css';
+import { useContext } from "react";
+import { Link } from "react-router-dom";
+import { ProfileContext, profileIconUrl } from "../components/ProfileContext";
+import userIcon from "../assets/icons/user.svg";
+import styles from "../styles/Profile.module.css";
 
-function Profile() {
+export default function Profile() {
+    const { user, profile, loading, error } = useContext(ProfileContext);
+
     return (
-        <div className="profile-page">
+        <div className={styles.page}>
+            <p className="GoldText">YOUR ACCOUNT</p>
             <h1>Profile</h1>
-            <p>This is the Profile page.</p>
+            {!user?.token ? (
+                <p>Please <Link to="/login">log in</Link> to view your profile.</p>
+            ) : loading ? (
+                <p>Loading profile...</p>
+            ) : error ? (
+                <p role="alert">{error}</p>
+            ) : profile && (
+                <section className={styles.card}>
+                    <img className={styles.avatar} src={profile.profilePicId != null ? profileIconUrl(profile.profilePicId) : userIcon} onError={(event) => { event.currentTarget.src = userIcon; }} alt="" />
+                    <div className={styles.details}>
+                        <h2>{profile.displayName || profile.username}</h2>
+                        <p className="MutedText">@{profile.username}</p>
+                    </div>
+                    <Link className={styles.button} to="/profile/edit">Edit Profile</Link>
+                </section>
+            )}
         </div>
     );
 }
-
-export default Profile;
