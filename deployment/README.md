@@ -94,6 +94,23 @@ gentages. Brugere med en allerede udfyldt ny liste bliver ikke overskrevet.
 Hvis en gammel konto mangler identitetsdata, stopper scriptet uden en delvis
 konvertering. Afklar fejlen eller rul tilbage, før den nye frontend åbnes.
 
+Opgradér også kamp-tabellens gamle primærnøgle, hvis den kun indeholder `matchid`:
+
+```sh
+sudo docker compose exec -T db sh -c 'exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d summonerstats' < migrate-match-preview-key.sql
+```
+
+Den nye model identificerer en kampvisning med `(matchid, puuid)`, så samme kamp
+kan gemmes for flere spillere. Hibernate `update` ændrer ikke den gamle nøgle
+automatisk. Scriptet bevarer alle rækker og kan gentages. Kør det mod den opdaterede
+backend og med en frisk databasebackup. Manglende spiller-ID'er, uventede nøgler
+eller referencer fra andre tabeller stopper migreringen. Der bruges ingen `CASCADE`.
+
+Test primærnøglemigreringen lokalt med `python3 deployment/tests/test_match_preview_key.py`
+fra repository-roden. Testen bruger en ny, midlertidig PostgreSQL 16.2-container med
+kunstige data, reproducerer den gamle nøglefejl og kontrollerer databevarelse,
+gentagen kørsel og afvisning af uventede forhold. Den kontakter ikke produktion.
+
 Backenden opretter ikke længere en fast administratorkonto ved opstart. Eksisterende
 brugere og roller bevares. Champion-kataloget opdateres heller ikke automatisk ved
 genstart. Kør efter behov `POST /api/champion/update` som en eksisterende administrator
