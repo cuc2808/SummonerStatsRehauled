@@ -12,6 +12,7 @@ import app.exceptions.RiotApiException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Duration;
 
 public class RiotApiClient {
     // APIKEY
@@ -19,6 +20,7 @@ public class RiotApiClient {
 
     // Shared reader also shares rate-limit cooldowns across requests.
     private static APIReader apiReader = new APIReader();
+    private static final MatchResponseCache matchCache = new MatchResponseCache(64, Duration.ofMinutes(30));
 
     // API URLs - Named after operation:
     private static final String URLGetAccountIdentityFromPUUID = "https://REGION.api.riotgames.com/riot/account/v1/accounts/by-puuid/PUUID?api_key=" + apiKey;
@@ -77,7 +79,9 @@ public class RiotApiClient {
         String url = matchURL;
         url = url.replace("REGION", region);
         url = url.replace("MATCHID", matchId);
-        return apiReader.getWithJackson(url, MatchDTO.class);
+        String requestUrl = url;
+        return matchCache.get(region + "/" + matchId,
+                () -> apiReader.getWithJackson(requestUrl, MatchDTO.class));
     }
 
     //MATCH HISTORY IN LIST

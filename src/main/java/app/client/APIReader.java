@@ -19,6 +19,7 @@ public class APIReader {
     private final HttpClient client;
     private final Duration requestTimeout;
     private final RateLimitHandler rateLimitHandler = new RateLimitHandler();
+    private final RiotRequestBudget riotBudget = new RiotRequestBudget();
 
     public APIReader() {
         this(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build(), Duration.ofSeconds(15));
@@ -32,10 +33,19 @@ public class APIReader {
     // Gives raw JSON as String
     public String readAPI(String url) {
         HttpRequest request = createRequest(url);
-        String host = request.uri().getAuthority();
+        String host = request.uri().getHost();
         rateLimitHandler.checkAllowed(host);
+        if (RiotRequestBudget.appliesTo(host)) {
+            riotBudget.acquire(host);
+            rateLimitHandler.checkAllowed(host);
+        }
 
         HttpResponse<String> response = sendRequest(request);
+        if (RiotRequestBudget.appliesTo(host)) {
+            riotBudget.observe(host,
+                    response.headers().firstValue("X-App-Rate-Limit").orElse(null),
+                    response.headers().firstValue("X-App-Rate-Limit-Count").orElse(null));
+        }
         if (response.statusCode() != HttpStatus.OK.getCode()) {
             throw responseException(response, host);
         }
@@ -73,6 +83,7 @@ public class APIReader {
             case TOO_MANY_REQUESTS -> {
                 String retryAfter = response.headers().firstValue("Retry-After").orElse(null);
                 Long seconds = rateLimitHandler.recordRetryAfter(host, retryAfter);
+                if (RiotRequestBudget.appliesTo(host)) riotBudget.resumeAfter(host, seconds);
                 yield new RiotApiException(HttpStatus.TOO_MANY_REQUESTS, "Riot API rate limit exceeded. Please try again later.", seconds);
             }
             case INTERNAL_SERVER_ERROR, BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT -> new RiotApiException(HttpStatus.SERVICE_UNAVAILABLE, "The external API is temporarily unavailable. Please try again later.");

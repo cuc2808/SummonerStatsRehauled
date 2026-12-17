@@ -1,3 +1,5 @@
+import { accountApiError } from "./ApiErrors.js";
+
 export async function RegisterApi(username, password) {
     const response = await fetch("/api/auth/register", {
                 method: "POST",
@@ -45,7 +47,7 @@ export function riotSearchValues(riotId, region) {
 export async function findAccountIdentity({ gameName, tagLine, region }) {
     const response = await findAccountApi(gameName, tagLine, region);
     if (!response.ok) {
-        throw new Error(response.status === 404 ? "Account not found." : `Could not find the account (HTTP ${response.status}).`);
+        throw await accountApiError(response);
     }
     const { accountIdentity } = await response.json();
     if (!accountIdentity?.puuid || !accountIdentity.gameName || !accountIdentity.tagLine || !accountIdentity.region) {

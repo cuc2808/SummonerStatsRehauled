@@ -113,8 +113,28 @@ gentagen kørsel og afvisning af uventede forhold. Den kontakter ikke produktion
 
 Backenden opretter ikke længere en fast administratorkonto ved opstart. Eksisterende
 brugere og roller bevares. Champion-kataloget opdateres heller ikke automatisk ved
-genstart. Kør efter behov `POST /api/champion/update` som en eksisterende administrator
-for at indlæse champion- og skin-kataloget; dette kræver adgang til Riots Data Dragon.
+genstart. Kør denne eksplicitte vedligeholdelseskommando på serveren for at indlæse
+champions og skins første gang eller opdatere dem efter en patch:
+
+```sh
+sudo docker compose exec -T summonerstats java -cp /app.jar app.tools.RefreshChampionCatalog
+```
+
+Den kontakter kun Data Dragon og bruger ikke Riot API-nøglen. Nye data hentes før
+databasetransaktionen, så en mislykket download bevarer det eksisterende katalog.
+Det samme kan gøres med `POST /api/champion/update` som en eksisterende administrator.
+
+Kontosøgningen bevarer 20 seneste kampe. Riot-klienten deler et budget pr. API-host,
+lærer nøglens aktuelle grænser fra `X-App-Rate-Limit` og tæller serverens forbrug fra
+`X-App-Rate-Limit-Count`. Før første svar anvendes forsigtige standardgrænser på
+20 kald/sekund og 100 kald/120 sekunder. Korte bursts venter højst to sekunder pr.
+kald; en længere ventetid returneres som 429 med `Retry-After`, som vises i frontenden.
+Riots egne 429-svar og `Retry-After` respekteres fortsat, også ved metode-/servicegrænser.
+
+Op til 64 komplette kampsvar genbruges i 30 minutter i backendens hukommelse.
+Samtidige opslag af samme kamp deler én download, og fejl gemmes ikke. Data Dragon
+har separat læsning og bruger ikke dette Riot-budget. Cache og budget starter på ny
+ved en backendgenstart; Riots eksterne kvote nulstilles ikke af den grund.
 
 ## Skift domænets routing
 
@@ -172,8 +192,7 @@ compatible_backend_image='cuc2808/summonerstats:sha-INDSAET_KOMPATIBELT_COMMIT'
 sudo env SUMMONERSTATS_BACKEND_IMAGE="$compatible_backend_image" docker compose up -d --no-deps summonerstats
 ```
 
-Hvis imaget ikke længere findes lokalt, indlæses først `backups/backend-before-frontend.tar`
-med `sudo docker image load -i`. Gamle trackingværdier slettes ikke af migreringen.
+Gamle trackingværdier slettes ikke af migreringen.
 Gendannelse af selve databasen er en separat beslutning, da den kan overskrive
 ændringer foretaget efter backuppen.
 

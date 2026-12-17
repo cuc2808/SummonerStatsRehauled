@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { findAccountApi } from "../services/ApiClient";
+import { accountApiError } from "../services/ApiErrors.js";
 import styles from "../styles/AccountPage.module.css";
 import Background from "../components/Background";
 
@@ -79,11 +80,8 @@ function AccountContent({ summonerName, summonerTag, summonerRegion, recentSearc
                     summonerName, summonerTag, summonerRegion, controller.signal
                 );
 
-                if (response.status === 404) {
-                    throw new Error("Account not found.");
-                }
                 if (!response.ok) {
-                    throw new Error("Could not fetch the account.");
+                    throw await accountApiError(response);
                 }
 
                 const data = await response.json();
