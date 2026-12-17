@@ -69,7 +69,7 @@ function SplashForm({ splash, saveSplash }) {
         const controller = new AbortController();
         async function loadSkins() {
             try {
-                const response = await fetch(`http://localhost:7070/champion/${encodeURIComponent(championId)}/skins`, { signal: controller.signal });
+                const response = await fetch(`/api/champion/${encodeURIComponent(championId)}/skins`, { signal: controller.signal });
                 if (!response.ok) throw new Error(`Could not load skins (HTTP ${response.status}).`);
                 const skins = await response.json();
                 if (!Array.isArray(skins)) throw new Error("The skin catalog is invalid.");

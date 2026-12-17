@@ -1,0 +1,20 @@
+# Place beside the existing ~/deployment/docker-compose.yml on the server.
+services:
+  summonerstats:
+    image: ${SUMMONERSTATS_BACKEND_IMAGE:-cuc2808/summonerstats:latest}
+  frontend:
+    image: ${SUMMONERSTATS_FRONTEND_IMAGE:-cuc2808/summonerstats-frontend:latest}
+    container_name: summonerFrontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:80"
+    networks:
+      - frontend
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+  watchtower:
+    command: ["summonerStats", "summonerFrontend"]

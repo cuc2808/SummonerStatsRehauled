@@ -41,3 +41,24 @@ og brugeren sendes til My Profile. Password gemmes ikke i browserens lager.
 Topmenuen viser Profile ved login. Sign out fjerner tokenet og sender brugeren til Login.
 Ved genindlæsning gendannes visningsstatus fra tokenet, hvis det ikke er udløbet.
 Backend står stadig for at validere tokenet ved beskyttede API-kald.
+
+
+## Deployment på summonerstats.com
+
+Frontenden bliver i `Summonerfront` i det fælles repository.
+GitHub-workflowet `.github/workflows/frontend.yml` tester og bygger frontenden
+og publicerer `cuc2808/summonerstats-frontend:latest` ved frontendændringer på
+`main`. Pull requests bygger uden at publicere. Hvert publiceret image har også
+et `sha-<commit>`-tag til rollback.
+
+Frontendens Dockerfile bygger med Node og serverer `dist` med Nginx.
+Node og Vites udviklingsserver bruges ikke som produktionsserver.
+Frontendcontaineren lytter via `127.0.0.1:8081` på serveren. Hostens Nginx
+håndterer HTTPS og sender `/api/*` til port 7070 med `/api` fjernet.
+Øvrige adresser sendes til frontendcontaineren, der understøtter React-routing.
+
+Alle backendkald bruger relative `/api`-adresser og følger derfor sidens domæne
+og HTTP/HTTPS. Lokalt håndterer Vite allerede samme videresendelse.
+`npm run preview` er kun til lokal kontrol af buildet.
+
+Serverfiler og installationsrækkefølge findes i `../deployment/README.md`.

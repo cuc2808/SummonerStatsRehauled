@@ -1,5 +1,5 @@
 export async function RegisterApi(username, password) {
-    const response = await fetch("http://localhost:7070/auth/register", {
+    const response = await fetch("/api/auth/register", {
                 method: "POST",
                 headers: {
                     "Content-Type": "text/plain"
@@ -10,7 +10,7 @@ export async function RegisterApi(username, password) {
 }
 
 export async function LoginApi(username, password) {
-    const response = await fetch("http://localhost:7070/auth/login", {
+    const response = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "text/plain"
@@ -29,7 +29,7 @@ export function findAccountApi(summonerName, summonerTag, summonerRegion, signal
         region: summonerRegion
     });
 
-    return fetch(`http://localhost:7070/account/find?${params}`, { signal });
+    return fetch(`/api/account/find?${params}`, { signal });
 }
 
 export function riotSearchValues(riotId, region) {
@@ -55,5 +55,5 @@ export async function findAccountIdentity({ gameName, tagLine, region }) {
 }
 
 export function getChampions(signal) {
-    return fetch("http://localhost:7070/champion", { signal });
+    return fetch("/api/champion", { signal });
 }

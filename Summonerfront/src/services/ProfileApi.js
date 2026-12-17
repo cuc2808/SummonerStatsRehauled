@@ -1,5 +1,5 @@
 async function profileRequest(token, options = {}, path = "", description = "profile") {
-    const response = await fetch(`http://localhost:7070/user/me${path}`, {
+    const response = await fetch(`/api/user/me${path}`, {
         ...options,
         headers: {
             Authorization: `Bearer ${token}`,
