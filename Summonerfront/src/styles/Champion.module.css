@@ -48,7 +48,8 @@
 
 
 
-.champCard:hover {
+.champCard:hover,
+.champCard:focus-within {
     z-index: 10;
     border-color: #f0e6d2;
 }
@@ -61,7 +62,8 @@
     z-index: 1;
 }
 
-.champCard:hover {
+.champCard:hover,
+.champCard:focus-within {
     z-index: 100;
     border-color: #f0e6d2;
 }
@@ -74,10 +76,10 @@
 
     display: flex;
     justify-content: center;
-    gap: 8px;
+    gap: 4px;
 
     width: max-content;
-    padding: 12px;
+    padding: 8px;
 
     background-color: #111827;
     border: 1px solid #c8aa6e;
@@ -129,8 +131,27 @@
 
 
 
-.champCard:hover .abilityContainer {
+.champCard:hover .abilityContainer,
+.champCard:focus-within .abilityContainer {
     opacity: 1;
     visibility: visible;
     transition-delay: 0.2s;
+}
+
+.ability {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.abilityIcon {
+    width: 30px;
+    height: 30px;
+}
+
+.abilityStatus {
+    max-width: 14rem;
+    margin: 0;
+    font-size: 0.875rem;
 }
