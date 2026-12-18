@@ -80,6 +80,7 @@ class AccountRoutesTest {
     }
 
     @Test
+    @org.junit.jupiter.api.Tag("live-riot")
     void getAccountRoutesFind() {
         given()
                 .queryParam("gameName", "CUC")
@@ -120,6 +121,7 @@ class AccountRoutesTest {
     }
 
     @Test
+    @org.junit.jupiter.api.Tag("live-riot")
     void getAccountRoutesFindUnknownAccount() {
         String gameName = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
 

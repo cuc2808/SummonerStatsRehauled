@@ -30,7 +30,9 @@ import java.util.Set;
 
 public class AccountController implements IAccountController {
     private static final Logger logger = LoggerFactory.getLogger(AccountController.class);
-    private static final RiotApiClient riotApiClient = new RiotApiClient();
+    private static final class Riot {
+        private static final RiotApiClient CLIENT = new RiotApiClient();
+    }
     private static final AccountMapper accountMapper = new AccountMapper();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final MatchMapper matchMapper = new MatchMapper();
@@ -51,7 +53,7 @@ public class AccountController implements IAccountController {
         String tagLine = searchDTO.tagLine();
         String region = searchDTO.region();
 
-        AccountIdentityDTO identityDTO = riotApiClient.getRiotAccountFromGameNameTaglineAndRegion(riotApiClient.getContinentFromRegion(region), gameName, tagLine);
+        AccountIdentityDTO identityDTO = Riot.CLIENT.getRiotAccountFromGameNameTaglineAndRegion(Riot.CLIENT.getContinentFromRegion(region), gameName, tagLine);
         identityDTO.setRegion(region);
 
         saveFetchedAccount(ctx, identityDTO);
@@ -61,14 +63,14 @@ public class AccountController implements IAccountController {
         String region = identityDTO.getRegion();
         String puuid = identityDTO.getPuuid();
         // Verify the requested platform and fetch everything before changing the cached region.
-        AccountStateDTO stateDTO = riotApiClient.getAccountState(puuid, region);
-        AccountEntriesDTO[] entriesDTOs = riotApiClient.getAccountEntries(puuid, region);
+        AccountStateDTO stateDTO = Riot.CLIENT.getAccountState(puuid, region);
+        AccountEntriesDTO[] entriesDTOs = Riot.CLIENT.getAccountEntries(puuid, region);
         AccountIdentity identity = accountMapper.toEntity(identityDTO);
         AccountState state = accountMapper.toEntity(stateDTO);
         AccountEntries[] entries = accountMapper.toEntity(entriesDTOs);
-        String continent = riotApiClient.getContinentFromRegion(region);
-        String[] matchIds = riotApiClient.getMatchHistory(continent, puuid, "20");
-        List<MatchDTO> matchHistory = riotApiClient.getMatchHistoryInMatchDTOs(matchIds, continent);
+        String continent = Riot.CLIENT.getContinentFromRegion(region);
+        String[] matchIds = Riot.CLIENT.getMatchHistory(continent, puuid, "20");
+        List<MatchDTO> matchHistory = Riot.CLIENT.getMatchHistoryInMatchDTOs(matchIds, continent);
         Set<MatchPreview> previews = new HashSet<>();
         for (MatchDTO match : matchHistory) {
             MatchPreview preview = matchMapper.toEntity(match, puuid);
@@ -129,7 +131,7 @@ public class AccountController implements IAccountController {
         String tagLine = searchDTO.tagLine();
         String region = searchDTO.region();
 
-        AccountIdentityDTO identityDTO = riotApiClient.getRiotAccountFromGameNameTaglineAndRegion(riotApiClient.getContinentFromRegion(region), gameName, tagLine);
+        AccountIdentityDTO identityDTO = Riot.CLIENT.getRiotAccountFromGameNameTaglineAndRegion(Riot.CLIENT.getContinentFromRegion(region), gameName, tagLine);
         identityDTO.setRegion(region);
         String puuid = identityDTO.getPuuid();
 

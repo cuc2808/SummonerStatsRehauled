@@ -12,6 +12,7 @@ import java.util.UUID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
+@org.junit.jupiter.api.Tag("live-riot")
 class APIReaderTest {
     private Javalin app;
 
