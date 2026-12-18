@@ -5,6 +5,7 @@ import { ProfileContext, profileIconUrl } from "../components/ProfileContext";
 import { findAccountApi } from "../services/ApiClient";
 import AccountSummary from "../components/AccountSummary";
 import AccountRefreshControl from "../components/AccountRefreshControl";
+import { filterTrackedAccounts } from "../services/trackedAccounts";
 import { Link } from "react-router-dom";
 
 export default function UserOverview() {
@@ -17,10 +18,9 @@ export default function UserOverview() {
   const mainAccount = profile?.mainAccount || null;
   const mainAccountName = mainAccount?.gameName || null;
   const trackedAccounts = profile?.trackedAccounts || [];
-  const trackedAccountsSearchQuery = "";
-  const trackedAccountsSearchResults = trackedAccounts.filter((account) =>
-    `${account.gameName}#${account.tagLine}`.toLowerCase().includes(trackedAccountsSearchQuery.toLowerCase()),
-  );
+  const [trackedAccountsSearchQuery, setTrackedAccountsSearchQuery] = useState("");
+  const [trackedRegion, setTrackedRegion] = useState("");
+  const trackedAccountsSearchResults = filterTrackedAccounts(trackedAccounts, trackedAccountsSearchQuery, trackedRegion);
 
   useLayoutEffect(() => {
     const name = nameRef.current;
@@ -160,23 +160,33 @@ export default function UserOverview() {
         )}
         <h2>Tracked Accounts</h2>
         <p className="MutedText">
-          Here are the accounts you are currently tracking.
+          Search by player name or tagline.
         </p>
-        <form className={styles.trackedAccountsSearchBar}>
+        <form className={styles.trackedAccountsSearchBar} onSubmit={event => event.preventDefault()}>
           <input
             type="text"
             placeholder="Search tracked accounts..."
+            aria-label="Search tracked accounts"
+            value={trackedAccountsSearchQuery}
+            onChange={event => setTrackedAccountsSearchQuery(event.target.value)}
             className={styles.trackedAccountsSearchInput}
           />
-          <select id="region" name="region" aria-label="Region">
+          <select id="tracked-region" name="region" aria-label="Filter tracked accounts by region"
+                  value={trackedRegion} onChange={event => setTrackedRegion(event.target.value)}>
+            <option value="">All regions</option>
             <RegionOptions />
           </select>
           <button type="submit" className={styles.trackedAccountsSearchButton}>
             Search
           </button>
+          {(trackedAccountsSearchQuery || trackedRegion) && <button type="button" className={styles.clearTrackedSearch} onClick={() => {
+            setTrackedAccountsSearchQuery("");
+            setTrackedRegion("");
+          }}>Clear filters</button>}
         </form>
+        {!profileLoading && <p className="MutedText" role="status">Showing {trackedAccountsSearchResults.length} of {trackedAccounts.length} tracked accounts</p>}
         <div className={styles.trackedAccountsResults}>
-          {trackedAccountsSearchResults.length > 0 ? (
+          {profileLoading ? <p>Loading tracked accounts...</p> : trackedAccountsSearchResults.length > 0 ? (
             <ul className={styles.trackedAccountsList}>
               {trackedAccountsSearchResults.map((account) => (
                 <TrackedAccountCard
@@ -186,7 +196,7 @@ export default function UserOverview() {
               ))}
             </ul>
           ) : (
-            <p>No tracked accounts found.</p>
+            <p>{trackedAccounts.length ? "No accounts match your search." : "You aren't tracking any accounts yet."}</p>
           )}
         </div>
       </div>

@@ -142,12 +142,11 @@ export function ChampionProfile({ champion, abilities }) {
                 <p className={styles.eyebrow}>A DIFFERENT LOOK</p>
                 <h2 id="skins-heading">Skins <span className={styles.count}>{skins.length}</span></h2>
                 {currentSkin ? <>
-                    <SkinSlider skins={skins} selectedSkinId={currentSkin.id} championName={champion.name}
-                                onSelect={skin => setSelectedSkin(skin.num)} />
                     <figure className={styles.skinPreview}>
                         <img src={championArt(champion.id, currentSkin.num)} alt={`${skinName(currentSkin, champion.name)} splash art`} loading="lazy" />
-                        <figcaption>{skinName(currentSkin, champion.name)}</figcaption>
                     </figure>
+                    <SkinSlider skins={skins} selectedSkinId={currentSkin.id} championId={champion.id} championName={champion.name}
+                                onSelect={skin => setSelectedSkin(skin.num)} />
                 </> : <p className={styles.muted}>No skins available.</p>}
             </section>
         </div>

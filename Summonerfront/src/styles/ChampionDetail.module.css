@@ -320,7 +320,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: contain;
-  max-height: 60svh;
+  max-height: 52svh;
 }
 
 .skinPreview figcaption {

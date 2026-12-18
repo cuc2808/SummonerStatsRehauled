@@ -1,3 +1,17 @@
+.accountSearchPage {
+  min-width: 0;
+}
+
+.compactSearch h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.15;
+}
+
+.compactSearch > :last-child {
+  margin-bottom: 0;
+}
+
 .accountSearchSearchHeading {
   font-size: 0.75rem;
   font-weight: var(--font-weight-emphasis);

@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { ProfileContext } from "../components/ProfileContext";
 import { findAccountIdentity, riotSearchValues } from "../services/ApiClient";
 
-export default function AccountSearch() {
+export default function AccountSearch({ compact = false }) {
     const navigate = useNavigate();
     const formRef = useRef(null);
     const { user, profile, loading, error: profileError, saveMainAccount, saveTrackedAccount, splash, splashError } = useContext(ProfileContext);
@@ -74,10 +74,10 @@ export default function AccountSearch() {
             )}
         </div>
         <div className="layer-front">
-        <div className={styles.accountSearchPage}>
-            <p className="GoldText">SEARCH AND LOOKUP</p>
-            <h1>Looking for your League account?</h1>
-            <p className="MutedText">Look up your League of Legends account to view your stats and progress.</p>
+        <div className={`${styles.accountSearchPage} ${compact ? styles.compactSearch : ""}`}>
+            {!compact && <p className="GoldText">SEARCH AND LOOKUP</p>}
+            <h1>{compact ? "Find your League account." : "Looking for your League account?"}</h1>
+            {!compact && <p className="MutedText">Look up your League of Legends account to view your stats and progress.</p>}
             <form ref={formRef} className={styles.accountSearchForm} onSubmit={onSearchSubmit}>
                 <img
                     className={styles.accountSearchIcon}
@@ -90,7 +90,7 @@ export default function AccountSearch() {
                         Search Riot ID
                     </p>
                     <div className={styles.searchInput}>
-                        <input type="text" name="riotId" placeholder="Enter your summoner name" />
+                        <input type="text" name="riotId" aria-label="Riot ID" placeholder="Name#TAG" />
                     </div>
                 </div>
                 <div className={styles.submitButtonContainer}>
@@ -103,7 +103,7 @@ export default function AccountSearch() {
                     </button>
                 </div>
             </form>
-            <p className="MutedText">Use your Riot ID + tagline, e.g. Hide On Bush #KR1</p>
+            <p className="MutedText">Use your Riot ID with tagline, e.g. Name#TAG.</p>
             {user?.token && (
                 <div className={styles.accountActions}>
                     <button type="button" disabled={saving || loading || !profile} onClick={() => addAccount("main")}>Add Main Account</button>

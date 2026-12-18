@@ -6,7 +6,9 @@ Champion cards link to `/champions/:championId`, for example `/champions/Ahri`.
 The public profile combines stored champion details and abilities from
 `GET /api/champion/{id}` and `GET /api/champion/{id}/abilities`.
 It shows the champion's roles, ratings, abilities with rank values, base stats,
-lore, gameplay tips, and a skin slider with previous/next controls. Descriptions are rendered as
+lore, gameplay tips, and a large skin preview with a horizontal thumbnail carousel.
+Previous/next controls and keyboard navigation keep the selected thumbnail visible
+without moving the page vertically. Descriptions are rendered as
 text, with catalog formatting and entities converted to readable text.
 
 Both endpoints use database data. A page refresh or direct link works through
@@ -20,6 +22,12 @@ It posts the account's game name, tagline and region to `/api/account/update` an
 replaces the displayed data on success. Requests are disabled while updating;
 existing data remains visible on failure, including Riot rate-limit wait messages.
 The favicon uses the shield from the existing SummonerStats logo.
+
+Tracked accounts filter immediately by player name, tagline, Riot ID and selected
+region. Exact and prefix matches appear first, with the original saved order used
+for ties. Clearing the filters restores the full saved list without modifying it.
+The guest homepage provides a compact search form, visible registration action,
+and an anchor to a dashboard preview below the search.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
