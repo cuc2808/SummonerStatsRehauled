@@ -38,25 +38,47 @@ function Champions() {
     }, []);
 
         return (
-        <div className={styles.champContainer}>
-        {   error && <p>{error}</p>}
+    <div className={styles.champContainer}>
+        {error && <p>{error}</p>}
 
-            {champions?.map(champion => (
-                <div key={champion.id} className={styles.champCard}>
-                    <img
-                        src={`https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/${champion.id}.png`}
-                        alt={champion.name}
-                        className={styles.champIcon}
-                    />
+        {champions?.map(champion => (
+            <div key={champion.id} className={styles.champCard}>
 
-                    <div className={styles.champInfo}>
-                        <h3>{champion.name}</h3>
-                        <p>{champion.title}</p>
-                    </div>
+                <img
+                    src={`https://ddragon.leagueoflegends.com/cdn/14.24.1/img/champion/${champion.id}.png`}
+                    alt={champion.name}
+                    className={styles.champIcon}
+                />
+
+                <div className={styles.champInfo}>
+                    <h3>{champion.name}</h3>
+                    <p>{champion.title}</p>
                 </div>
-            ))}
-        </div>
-    );
+
+                <div className={styles.abilityContainer}>
+
+                    {champion.abilities?.map(ability => (
+                        <div
+                            key={ability.key}
+                            className={styles.ability}
+                        >
+                            <img
+                                src={`https://ddragon.leagueoflegends.com/cdn/14.24.1/img/${ability.key === "P" ? "passive" : "spell"}/${ability.icon}`}
+                                alt={ability.name}
+                                title={ability.name}
+                                className={styles.abilityIcon}
+                            />
+
+                            <span>{ability.key}</span>
+                        </div>
+                    ))}
+
+                </div>
+
+            </div>
+        ))}
+    </div>
+);
 }
 
 export default Champions;
