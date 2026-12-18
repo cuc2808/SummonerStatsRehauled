@@ -96,6 +96,9 @@ The champion detail route reads stored Data Dragon fields such as lore, stats, t
 spells, passive and images. Run the existing champion update to populate these fields
 for older rows; before that, only existing basic fields and stored skins are available.
 The champion list stays compact and does not include these additional detail fields.
+`GET /champion/{id}/abilities` returns a frontend-oriented projection of the same stored
+data. See [Champion abilities API](docs/champion-abilities.md) for its response fields,
+image paths, and refresh command. Production routes use the `/api` prefix.
 Schema changes also include `Champion.detailsJson`, `users.profilePicId`,
 `users.displayName` and `users.mainAccountSplashSkinId`; the database setup note above applies. Profile request examples are in
 `src/main/resources/http/user-profile.http`.

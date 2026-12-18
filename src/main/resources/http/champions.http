@@ -1,3 +1,12 @@
 ### Update champions in DB
 POST http://localhost:7070/champion/update
 Authorization: Bearer {{jwt_token}}
+
+### Stored champion details, including Data Dragon passive and spells
+GET http://localhost:7070/champion/Ahri
+
+### Stored abilities ordered PASSIVE, Q, W, E, R
+GET http://localhost:7070/champion/Ahri/abilities
+
+### Production abilities endpoint (public, no token required)
+GET https://summonerstats.com/api/champion/Ahri/abilities

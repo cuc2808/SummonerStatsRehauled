@@ -12,6 +12,8 @@ import app.daos.ChampionDAO;
 import app.dtos.championdtos.ChampionDTO;
 import app.entities.Champion;
 import app.mappers.ChampionMapper;
+import app.mappers.ChampionAbilityMapper;
+import app.dtos.championdtos.ChampionAbilitiesDTO;
 import io.javalin.http.Context;
 import jakarta.persistence.EntityManagerFactory;
 import org.slf4j.Logger;
@@ -29,6 +31,7 @@ public class ChampionController {
     private static final Logger logger = LoggerFactory.getLogger(ChampionController.class);
     private final DataDragonClient dataDragon;
     private final ChampionMapper championMapper = new ChampionMapper();
+    private final ChampionAbilityMapper abilityMapper = new ChampionAbilityMapper();
     private final ChampionDAO championDAO;
     private final ChampionSkinDAO skinDAO;
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -70,6 +73,25 @@ public class ChampionController {
         ctx.json(details);
     }
 
+    public void getAbilities(Context ctx) {
+        Champion champion = championDAO.getByID(ctx.pathParam("id"));
+        if (champion == null) throw new ApiException(HttpStatus.NOT_FOUND, "Champion not found.");
+        if (champion.getDetailsJson() == null) throw missingAbilities();
+        ChampionAbilitiesDTO response;
+        try {
+            response = new ChampionAbilitiesDTO(champion.getId(),
+                    abilityMapper.fromDetails(objectMapper.readTree(champion.getDetailsJson())));
+        } catch (JsonProcessingException | IllegalArgumentException exception) {
+            throw missingAbilities();
+        }
+        ctx.json(response);
+    }
+
+    private ApiException missingAbilities() {
+        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+                "Champion abilities are unavailable. Refresh the champion catalog.");
+    }
+
     public void updateChampions (Context ctx) {
         ctx.status(HttpStatus.OK).json(updateChampions());
     }
@@ -86,6 +108,13 @@ public class ChampionController {
             if (dto == null || !championId.equals(dto.getId()) || dto.getName() == null
                     || dto.getSkins() == null || dto.getSkins().isEmpty()) {
                 throw invalidCatalog();
+            }
+            // Validate every ability before publishing any part of the refreshed catalog.
+            try {
+                abilityMapper.fromDetails(dto.getDetails());
+            } catch (IllegalArgumentException exception) {
+                throw new RiotApiException(HttpStatus.BAD_GATEWAY,
+                        "Data Dragon returned invalid champion abilities.");
             }
             catalog.add(championMapper.toEntity(dto));
             int skinsBefore = skins.size();
