@@ -334,6 +334,9 @@
 }
 
 .skinGrid button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   min-width: 0;
   padding: 0;
   border: 1px solid var(--border);
@@ -351,6 +354,7 @@
 }
 
 .skinGrid img {
+  flex-shrink: 0;
   display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
@@ -359,6 +363,7 @@
 }
 
 .skinGrid span {
+  flex: 1;
   display: block;
   padding: .65rem;
   font-size: .8rem;
