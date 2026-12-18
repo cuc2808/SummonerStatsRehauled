@@ -40,3 +40,8 @@
     .compactCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .card { padding: .75rem; }
 }
+
+.advanced { margin: 1rem 0; padding: .8rem; border: 1px solid var(--border); border-radius: 6px; }
+.advanced summary { color: var(--accent); cursor: pointer; margin-bottom: .6rem; }
+.filters input { padding: .6rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-dark); color: var(--text); font: inherit; max-width: 100%; min-width: 0; }
+.filters { align-items: end; }

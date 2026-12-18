@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import RegionOptions from "./RegionOptions";
+import ArchiveFilters from "./ArchiveFilters";
 import StatisticsCards from "./StatisticsCards";
 import WinrateDurationChart from "./WinrateDurationChart";
 import ChampionMatchups from "./ChampionMatchups";
@@ -25,36 +25,31 @@ export function ChampionStatisticsView({ data, championName }) {
 }
 
 export default function ChampionStatistics({ championId, championName }) {
-    const [role, setRole] = useState("");
-    const [region, setRegion] = useState("");
+    const [filters, setFilters] = useState({});
+    const filterKey = JSON.stringify(filters);
     const [limit, setLimit] = useState(1000);
     const [attempt, setAttempt] = useState(0);
     const [state, setState] = useState({});
     useEffect(() => {
         const controller = new AbortController();
-        getChampionStatistics(championId, { role, region, limit }, controller.signal).then(
-            data => { if (!controller.signal.aborted) setState({ championId, role, region, limit, attempt, data }); },
-            error => { if (!controller.signal.aborted) setState({ championId, role, region, limit, attempt, error: error.message }); },
+        getChampionStatistics(championId, { ...JSON.parse(filterKey), limit }, controller.signal).then(
+            data => { if (!controller.signal.aborted) setState({ championId, limit, attempt, filterKey, data }); },
+            error => { if (!controller.signal.aborted) setState({ championId, limit, attempt, filterKey, error: error.message }); },
         );
         return () => controller.abort();
-    }, [championId, role, region, limit, attempt]);
-    const current = state.championId === championId && state.role === role && state.region === region
-        && state.limit === limit && state.attempt === attempt ? state : null;
+    }, [championId, limit, attempt, filterKey]);
+    const current = state.championId === championId && state.filterKey === filterKey && state.limit === limit && state.attempt === attempt ? state : null;
     return <section className={styles.section} id="match-statistics" aria-label="Champion match statistics">
         <div className={styles.heading}>
             <div><p className="GoldText">FROM OUR MATCH ARCHIVE</p><h2>Champion match statistics</h2></div>
             <div className={styles.filters}>
-                <label>Position<select value={role} onChange={event => setRole(event.target.value)}>
-                    <option value="">All positions</option><option value="TOP">Top</option><option value="JUNGLE">Jungle</option>
-                    <option value="MIDDLE">Middle</option><option value="BOTTOM">Bottom</option><option value="UTILITY">Support</option>
-                </select></label>
-                <label>Match region<select value={region} onChange={event => setRegion(event.target.value)}><option value="">All regions</option><RegionOptions /></select></label>
                 <label>Sample limit<select value={limit} onChange={event => setLimit(Number(event.target.value))}>
                     {[100, 500, 1000].map(value => <option key={value} value={value}>{value} matches</option>)}
                 </select></label>
             </div>
         </div>
-        <p className={styles.note}>Ranked Solo/Duo · all archived patches · across all players in our collected matches. These are sample observations, not global League of Legends statistics. Remakes are excluded.</p>
+        <ArchiveFilters onApply={setFilters} />
+        <p className={styles.note}>Ranked Solo/Duo · selected archive filters · across all players in our collected matches. These are sample observations, not global League of Legends statistics. Remakes are excluded.</p>
         {!current ? <p role="status">Loading champion statistics...</p> : current.error ? <div role="alert">
             <p>{current.error}</p><button className={styles.retry} type="button" onClick={() => setAttempt(n => n + 1)}>Retry champion statistics</button>
         </div> : <ChampionStatisticsView data={current.data} championName={championName} />}

@@ -56,6 +56,7 @@ public class ApplicationConfig {
             config.router.apiBuilder(accountRoutes.getAccountRoutes());
             config.router.apiBuilder(matchRoutes.getAccountRoutes());
             config.router.apiBuilder(new app.routes.MatchAnalysisRoutes(new app.service.MatchAnalysisService()).getRoutes());
+            config.router.apiBuilder(new app.routes.TimelineRoutes(new app.service.TimelineService()).getRoutes());
             config.router.apiBuilder(championRoutes.getChampionRoutes());
             config.router.apiBuilder(new app.routes.StatisticsRoutes(new app.controllers.StatisticsController()).getRoutes());
             config.router.apiBuilder(splashRoutes.getRoutes());

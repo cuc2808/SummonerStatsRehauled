@@ -66,3 +66,15 @@
     .kda { font-size: .85rem; }
     .metricSelect { flex-wrap: wrap; }
 }
+
+.timelineChart { display: block; width: 100%; height: auto; margin: 1rem 0; }
+.timelineChart text { fill: var(--text-muted); font-size: 15px; }
+.timelineGrid { stroke: var(--border); }
+.timeControl { display: grid; gap: .5rem; margin: 1rem 0; }
+.timeControl input { width: 100%; accent-color: var(--accent); }
+.skillOrder { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; list-style: none; }
+.skillOrder li { display: grid; gap: .2rem; text-align: center; padding: .4rem .65rem; background: var(--surface); border-radius: 4px; }
+.skillOrder span { font-size: .65rem; color: var(--text-muted); }
+.timelineEvents { list-style: none; padding: 0; max-height: 26rem; overflow-y: auto; }
+.timelineEvents li { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); gap: .5rem; padding: .65rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.timelineEvents time { color: var(--accent); }

@@ -38,9 +38,13 @@ public class MatchAnalysisService {
         return decode(raw, catalog.get());
     }
     public Page history(String puuid, int offset, int limit) {
+        return history(puuid, MatchHistoryFilter.parse(Map.of("offset",java.util.List.of(""+offset),"limit",java.util.List.of(""+limit))));
+    }
+    public Page history(String puuid, MatchHistoryFilter filter) {
+        int offset = filter.offset(), limit = filter.limit();
         if (puuid == null || !puuid.matches("[A-Za-z0-9_-]{1,255}") || offset < 0 || offset > 10000 || limit < 1 || limit > 20)
             throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid match history parameters.");
-        var records = history.page(puuid, offset, limit);
+        var records = history.page(puuid, filter);
         var references = catalog.get();
         var cards = records.stream().limit(limit).map(record -> mapper.card(decode(record.getDetailsJson(), references), puuid)).toList();
         return new Page(cards, offset, limit, records.size() > limit);

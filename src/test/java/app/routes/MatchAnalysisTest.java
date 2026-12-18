@@ -85,6 +85,28 @@ class MatchAnalysisTest {
         assertEquals(0, imports.get());
     }
 
+    @Test void historyFiltersBeforePaginationAndSortsStablyAcrossTheArchive() {
+        for (String id : new String[]{"EUN1_10","EUN1_11","EUW1_12"}) {
+            var raw = MatchFixture.match(id);
+            var info = (com.fasterxml.jackson.databind.node.ObjectNode) raw.path("info");
+            info.put("gameCreation",1700000000000L + (id.endsWith("10")?0:id.endsWith("11")?1:2));
+            info.put("queueId",id.endsWith("11")?450:420);
+            ((com.fasterxml.jackson.databind.node.ObjectNode) info.path("participants").get(0)).put("kills",id.endsWith("11")?30:7);
+            archive.save(MatchDocument.from(id,raw));
+        }
+        given().port(app.port()).queryParam("sort","oldest").queryParam("limit",1).queryParam("offset",1)
+                .get("/account/player-1/matches").then().statusCode(200).body("matches[0].matchId",equalTo("EUN1_11"));
+        given().port(app.port()).queryParam("sort","kills").get("/account/player-1/matches").then().statusCode(200)
+                .body("matches[0].matchId",equalTo("EUN1_11"));
+        given().port(app.port()).queryParam("queueId",420).queryParam("region","euw1").queryParam("patch","16.24")
+                .queryParam("role","middle").queryParam("champion","Ahri").get("/account/player-1/matches").then().statusCode(200)
+                .body("matches.size()",equalTo(1)).body("matches[0].matchId",equalTo("EUW1_12"));
+        given().port(app.port()).queryParam("from","2023-11-14T22:13:20.001Z").queryParam("to","2023-11-14T22:13:20.002Z")
+                .get("/account/player-1/matches").then().statusCode(200).body("matches.size()",equalTo(1)).body("matches[0].matchId",equalTo("EUN1_11"));
+        given().port(app.port()).queryParam("sort","injection").get("/account/player-1/matches").then().statusCode(400);
+        assertEquals(0,imports.get());
+    }
+
     @Test void unknownMeasurementsStayNullAndRunesAreRetained() {
         var raw = MatchFixture.match("EUN1_1");
         var player = (com.fasterxml.jackson.databind.node.ObjectNode) raw.path("info").path("participants").get(0);

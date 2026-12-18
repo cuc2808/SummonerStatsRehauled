@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatStatistic as value } from "../services/StatisticsApi.js";
 import { matchMode, matchDate, matchDuration, teamName } from "../services/MatchApi.js";
+import MatchTimeline from "./MatchTimeline";
 import MatchEquipment from "./MatchEquipment";
 import styles from "../styles/MatchHistory.module.css";
 
@@ -62,10 +63,10 @@ function Performance({ match, puuid }) {
         </li>)}</ul>
     </>;
 }
-export default function MatchDetails({ match, puuid, assets }) {
+export default function MatchDetails({ match, puuid, assets, timelineLoader }) {
     const [tab, setTab] = useState(0);
     const id = useId();
-    const tabs = ["Overview", "Scoreboard", "Performance"];
+    const tabs = ["Overview", "Scoreboard", "Performance", "Timeline"];
     function keyboard(event, index) {
         let next;
         if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
@@ -77,7 +78,7 @@ export default function MatchDetails({ match, puuid, assets }) {
     return <div className={styles.details}>
         <div className={styles.tabs} role="tablist" aria-label="Match detail sections">{tabs.map((name, index) => <button key={name} type="button" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel`} aria-selected={tab === index} tabIndex={tab === index ? 0 : -1} onClick={() => setTab(index)} onKeyDown={event => keyboard(event, index)}>{name}</button>)}</div>
         <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} tabIndex={0}>
-            {tab === 0 ? <Overview match={match} /> : tab === 1 ? <Scoreboard match={match} puuid={puuid} assets={assets} /> : <Performance match={match} puuid={puuid} />}
+            {tab === 0 ? <Overview match={match} /> : tab === 1 ? <Scoreboard match={match} puuid={puuid} assets={assets} /> : tab === 2 ? <Performance match={match} puuid={puuid} /> : <MatchTimeline match={match} puuid={puuid} assets={assets} loader={timelineLoader} />}
         </div>
     </div>;
 }

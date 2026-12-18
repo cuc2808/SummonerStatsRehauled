@@ -64,6 +64,7 @@ public class APIReader {
     }
 
     static String methodKey(String path) {
+        if (path.matches("/lol/match/v5/matches/[^/]+/timeline")) return "match-timeline";
         if (path.matches("/lol/match/v5/matches/by-puuid/[^/]+/ids")) return "match-ids";
         if (path.matches("/lol/match/v5/matches/[^/]+")) return "match-details";
         if (path.startsWith("/lol/league/v4/entries/by-puuid/")) return "rank-by-puuid";

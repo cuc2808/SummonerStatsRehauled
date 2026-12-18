@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ArchiveFilters from "./ArchiveFilters";
 import StatisticsCards from "./StatisticsCards";
 import ChampionPerformanceTable from "./ChampionPerformanceTable";
 import WinrateDurationChart from "./WinrateDurationChart";
@@ -8,7 +9,7 @@ import styles from "../styles/PlayerStatistics.module.css";
 export function PlayerStatisticsView({ data }) {
     const { sample, statistics } = data;
     return <>
-        <p className={styles.note}>{sample.gamesUsed} of {sample.availableGames} qualifying archived games · all platforms · remakes excluded.</p>
+        <p className={styles.note}>{sample.gamesUsed} of {sample.availableGames} qualifying archived games · selected filters · remakes excluded.</p>
         {sample.truncated && <p className={styles.note}>Showing the latest {sample.filters.limit} qualifying games in our archive.</p>}
         {sample.lowSample && statistics.gamesPlayed > 0 && <p className={styles.sampleWarning}>Small sample: fewer than 20 games. Results may change considerably.</p>}
         {statistics.gamesPlayed === 0 && <p>No qualifying matches in our archive for this selection. Refresh account data to check for recent matches.</p>}
@@ -34,10 +35,11 @@ export function CompactPlayerStatistics({ data, loading, error, onRetry }) {
 }
 
 export default function PlayerStatistics({ puuid, revision }) {
+    const [filters, setFilters] = useState({});
     const [queueId, setQueueId] = useState(420);
     const [limit, setLimit] = useState(20);
     const [retry, setRetry] = useState(0);
-    const state = usePlayerStatistics(puuid, queueId, limit, revision, retry);
+    const state = usePlayerStatistics(puuid, queueId, limit, revision, retry, filters);
     return <section className={styles.section} aria-label="Recent match statistics">
         <div className={styles.heading}><div><p className="GoldText">MATCH PERFORMANCE</p><h2>Recent match statistics</h2></div>
             <div className={styles.filters}>
@@ -49,6 +51,7 @@ export default function PlayerStatistics({ puuid, revision }) {
                 </select></label>
             </div>
         </div>
+        <ArchiveFilters player onApply={setFilters} />
         <p className={styles.note}>Based on games stored by SummonerStats. This is separate from your ranked season record.</p>
         {state.loading ? <p role="status">Loading match statistics...</p> : state.error ? <div role="alert">
             <p>{state.error}</p><button type="button" className={styles.retry} onClick={() => setRetry(value => value + 1)}>Retry statistics</button>

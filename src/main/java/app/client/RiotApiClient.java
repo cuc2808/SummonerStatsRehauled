@@ -104,6 +104,11 @@ public class RiotApiClient {
         return downloadMatch(getContinentFromRegion(platform), matchId);
     }
 
+    public JsonNode getTimeline(String routing, String matchId) {
+        return apiReader.getWithJackson(matchURL.replace("REGION", routing).replace("MATCHID", matchId)
+                .replace("?api_key=", "/timeline?api_key="), JsonNode.class);
+    }
+
     //MATCH HISTORY IN LIST
     public List<MatchDTO> getMatchHistoryInMatchDTOs(String[] matchIds, String region) {
         List<MatchDTO> matchHistory = new ArrayList<>();

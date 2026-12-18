@@ -1,3 +1,4 @@
+import { archiveQuery, matchingArchiveFilters } from "./ArchiveFilters.js";
 import { findAccountApi } from "./ApiClient.js";
 import { accountApiError } from "./ApiErrors.js";
 
@@ -33,7 +34,8 @@ function validData(data) {
 }
 
 export async function getPlayerStatistics(puuid, filters = DEFAULT_STATISTICS_FILTERS, signal) {
-    const query = new URLSearchParams({ queueId: String(filters.queueId), limit: String(filters.limit) });
+    filters = { ...DEFAULT_STATISTICS_FILTERS, ...filters };
+    const query = archiveQuery(filters);
     const response = await fetch(`/api/account/${encodeURIComponent(puuid)}/statistics?${query}`, { signal });
     if (!response.ok) {
         let message = `Could not load match statistics (HTTP ${response.status}).`;
@@ -47,7 +49,7 @@ export async function getPlayerStatistics(puuid, filters = DEFAULT_STATISTICS_FI
     try { data = await response.json(); }
     catch { throw new Error("Match statistics returned an invalid response."); }
     if (data?.puuid !== puuid || data.sample?.scope !== "LOCAL_ARCHIVE"
-        || data.sample.filters?.queueId !== filters.queueId || data.sample.filters?.limit !== filters.limit
+        || !matchingArchiveFilters(data.sample.filters, filters)
         || !validData(data)) {
         throw new Error("Match statistics are missing or do not match this account and sample.");
     }

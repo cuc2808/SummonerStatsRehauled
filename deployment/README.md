@@ -12,6 +12,8 @@ Fase 6 viser [champion-statistik, matchups og varighedsgraf](phase-6-champion-st
 med de eksisterende statistik-endpoints fra fase 3; der er ingen yderligere backendændring.
 Fase 7 tilføjer [kontrolleret Riot-dataindsamling](phase-7-match-collection.md).
 Den er deaktiveret som standard og kræver en separat, additiv migration før aktivering.
+Fase 8 tilføjer [filtre, sortering og Timeline i matchkort](phase-8-filters-timeline.md).
+Den kræver en additiv Timeline-migration og backendinstallation før den nye frontend.
 
 Backend og frontend bygges i hvert sit GitHub-workflow. Pull requests bygger uden
 at publicere. Push til `main` publicerer berørte images på Docker Hub med både

@@ -1,3 +1,4 @@
+import { archiveQuery, matchingArchiveFilters } from "./ArchiveFilters.js";
 import { validSummary, validDurationBuckets } from "./StatisticsApi.js";
 
 const count = value => Number.isSafeInteger(value) && value >= 0;
@@ -10,11 +11,9 @@ function validMatchups(rows) {
         && Number.isFinite(row.winRate) && rate(row.winRate));
 }
 
-export async function getChampionStatistics(championId, { role = "", region = "", limit = 1000 } = {}, signal) {
-    role = role.toUpperCase();
-    const query = new URLSearchParams({ queueId: "420", limit: String(limit) });
-    if (role) query.set("role", role);
-    if (region) query.set("region", region.toLowerCase());
+export async function getChampionStatistics(championId, filters = {}, signal) {
+    filters = { queueId: 420, limit: 1000, ...filters };
+    const query = archiveQuery(filters);
     const response = await fetch(`/api/champion/${encodeURIComponent(championId)}/statistics?${query}`, { signal });
     if (!response.ok) {
         let message = `Could not load champion statistics (HTTP ${response.status}).`;
@@ -25,8 +24,7 @@ export async function getChampionStatistics(championId, { role = "", region = ""
     try { data = await response.json(); } catch { throw new Error("Champion statistics returned an invalid response."); }
     const sample = data?.sample;
     if (data?.champion?.id !== championId || sample?.scope !== "LOCAL_ARCHIVE"
-        || sample.filters?.queueId !== 420 || sample.filters?.limit !== limit
-        || sample.filters?.role !== (role || null) || sample.filters?.region !== (region ? region.toLowerCase() : null)
+        || !matchingArchiveFilters(sample.filters, filters)
         || !count(sample.gamesUsed) || !count(sample.availableGames) || sample.gamesUsed > sample.availableGames
         || typeof sample.lowSample !== "boolean" || typeof sample.truncated !== "boolean"
         || !validSummary(data.statistics) || !validDurationBuckets(data.winrateByDuration)
