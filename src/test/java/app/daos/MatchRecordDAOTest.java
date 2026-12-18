@@ -121,6 +121,25 @@ class MatchRecordDAOTest {
         assertCounts(1, 10, 10);
     }
 
+    @Test void arenaRetainsRawDataAndProjectsActualSubteamsAfterRestart() throws Exception {
+        var raw = MatchFixture.arena(ID);
+        var service = new MatchService(dao, (region, id) -> raw);
+        assertEquals(18, service.getMatch("eun1", ID).getInfo().getParticipants().size());
+        assertEquals(raw, new ObjectMapper().readTree(dao.findJson(ID)));
+        assertCounts(1, 18, 0);
+        try (var em = factory.createEntityManager()) {
+            assertEquals(6L, em.createQuery("SELECT count(distinct p.teamId) FROM MatchParticipant p", Long.class).getSingleResult());
+            assertEquals(6, em.find(MatchParticipant.class, new MatchParticipantId(ID, "player-18")).getTeamId());
+        }
+        assertEquals(18, new MatchService(dao, (region, id) -> { fail("Must reuse archive"); return null; })
+                .getMatch("eun1", ID).getInfo().getParticipants().size());
+        ((com.fasterxml.jackson.databind.node.ObjectNode) raw.path("info").path("participants").get(0)).remove("playerSubteamId");
+        assertThrows(app.exceptions.RiotApiException.class, () -> MatchDocument.from(ID, raw));
+        var classic = MatchFixture.match(ID);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) classic.path("info").path("participants").get(0)).put("teamId", 300);
+        assertThrows(app.exceptions.RiotApiException.class, () -> MatchDocument.from(ID, classic));
+    }
+
     private void assertCounts(long matches, long players, long bans) {
         try (var em = factory.createEntityManager()) {
             assertEquals(matches, em.createQuery("SELECT count(m) FROM MatchRecord m", Long.class).getSingleResult());

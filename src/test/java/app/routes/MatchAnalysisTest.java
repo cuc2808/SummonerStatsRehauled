@@ -107,6 +107,16 @@ class MatchAnalysisTest {
         assertEquals(0,imports.get());
     }
 
+    @Test void arenaDetailsIncludeEverySubteamAndUseActualTeammatesForParticipation() {
+        archive.save(MatchDocument.from("EUW1_18", MatchFixture.arena("EUW1_18")));
+        given().port(app.port()).queryParam("region", "euw1").get("/match/EUW1_18/details").then().statusCode(200)
+                .body("participants.size()", equalTo(18)).body("teams.size()", equalTo(6))
+                .body("teams.teamId", contains(1, 2, 3, 4, 5, 6)).body("teams.placement", contains(1, 2, 3, 4, 5, 6))
+                .body("teams[0].kills", equalTo(21)).body("teams[0].objectives.size()", equalTo(0))
+                .body("participants[0].killParticipation", allOf(greaterThan(71.42f), lessThan(71.44f)));
+        assertEquals(0, imports.get());
+    }
+
     @Test void unknownMeasurementsStayNullAndRunesAreRetained() {
         var raw = MatchFixture.match("EUN1_1");
         var player = (com.fasterxml.jackson.databind.node.ObjectNode) raw.path("info").path("participants").get(0);

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { createServer } from "vite";
 import { archiveQuery, filterDates, sortChampionRows } from "../services/ArchiveFilters.js";
-import { getMatchPage, getMatchTimeline, orderMatchCards, createMatchLoader } from "../services/MatchApi.js";
+import { getMatchPage, getMatchTimeline, orderMatchCards, createMatchLoader, matchMode } from "../services/MatchApi.js";
 import { getPlayerStatistics } from "../services/StatisticsApi.js";
 import { statisticsFixture } from "../services/StatisticsFixture.test-helper.js";
 import { matchFixture, matchCard } from "../services/MatchFixture.test-helper.js";
@@ -84,4 +84,22 @@ test("timeline is lazy and provides accessible curves, controls, item undo and e
         assert.match(timeline,/Skill level-up order/); assert.match(timeline,/undid item change/); assert.match(timeline,/DRAGON/);
         assert.match(timeline,/Exact frame values/); assert.match(timeline,/—/);
     } finally { globalThis.fetch=previous; await server.close(); }
+});
+
+
+test("Arena displays six real subteams and placements without blue/red objectives or timeline requests", async () => {
+    const server = await createServer({ server: { middlewareMode: true, ws: false }, appType: "custom" });
+    try {
+        const { default: MatchDetails } = await server.ssrLoadModule("/src/components/MatchDetails.jsx");
+        const match = matchFixture();
+        Object.assign(match, { gameMode: "CHERRY", queueId: 1740,
+            teams: Array.from({ length: 6 }, (_, index) => ({ teamId: index + 1, placement: index + 1, kills: 21, gold: 36000, objectives: {} })),
+        });
+        assert.equal(matchMode(match), "Arena");
+        const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(MatchDetails, { match, puuid: "player-1" })));
+        assert.match(html, /Arena results/);
+        for (let id = 1; id <= 6; id++) assert.match(html, new RegExp(`Team ${id} · Place ${id}`));
+        assert.doesNotMatch(html, /role="tab"[^>]*>Timeline|First blood|Dragons|Blue team|Red team/);
+        assert.match(html, /Timeline is not available for Arena/);
+    } finally { await server.close(); }
 });

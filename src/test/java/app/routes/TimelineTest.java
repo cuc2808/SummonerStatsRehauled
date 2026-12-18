@@ -91,6 +91,14 @@ class TimelineTest {
         assertEquals(3,downloads.get());
     }
 
+    @Test void arenaDoesNotDownloadOrPresentMisleadingBlueRedTimeline() {
+        matches.save(MatchDocument.from("EUW1_18", MatchFixture.arena("EUW1_18")));
+        var service = new TimelineService(timelines, matches, (region, id) -> { fail("Arena timeline must not be downloaded"); return null; });
+        var error = assertThrows(app.exceptions.ApiException.class, () -> service.get("euw1", "EUW1_18"));
+        assertTrue(error.getMessage().contains("Arena"));
+        assertNull(timelines.find("EUW1_18"));
+    }
+
     @Test void overlappingMissesDownloadOnceAndMalformedDataDoesNotPolluteArchive() throws Exception {
         matches.save(MatchDocument.from("EUN1_33",MatchFixture.match("EUN1_33")));
         var entered=new CountDownLatch(1);

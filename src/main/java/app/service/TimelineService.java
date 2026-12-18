@@ -5,6 +5,7 @@ import app.daos.*;
 import app.dtos.matchdtos.TimelineDTO;
 import app.exceptions.ApiException;
 import app.mappers.TimelineMapper;
+import app.mappers.MatchTeams;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
 import io.javalin.http.HttpStatus;
@@ -28,6 +29,8 @@ public final class TimelineService {
             String match = matches.findJson(id);
             if (match == null) throw new ApiException(HttpStatus.NOT_FOUND, "Open the match details before loading its timeline.");
             JsonNode matchData = decode(match);
+            if (MatchTeams.isArena(matchData.path("info")))
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Timeline is not available for Arena matches.");
             for (JsonNode player : matchData.path("info").path("participants")) {
                 int team = player.path("teamId").asInt();
                 if (team != 100 && team != 200)

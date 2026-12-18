@@ -12,7 +12,7 @@ public final class MatchAnalysisDTO {
                          Integer gold, Double goldPerMinute, Integer damage, Integer damageTaken, Double damagePerMinute,
                          Double killParticipation, Integer visionScore, Integer wardsPlaced, Integer wardsDestroyed,
                          List<Integer> items, List<Integer> spells, List<Integer> runes) {}
-    public record Team(Integer teamId, Boolean win, Long kills, Long gold, Boolean firstBlood, Map<String, Integer> objectives) {}
+    public record Team(Integer teamId, Boolean win, Long kills, Long gold, Boolean firstBlood, Map<String, Integer> objectives, Integer placement) {}
     public record Details(String matchId, String region, Integer queueId, String gameMode, String patch,
                           long gameCreation, long gameDuration, List<Player> participants, List<Team> teams) {}
     public record Card(String matchId, String region, Integer queueId, String gameMode, String patch,

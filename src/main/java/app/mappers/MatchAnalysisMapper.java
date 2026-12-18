@@ -15,7 +15,7 @@ public final class MatchAnalysisMapper {
             Integer kills = number(p, "kills"), assists = number(p, "assists"), deaths = number(p, "deaths");
             Integer cs = sum(number(p, "totalMinionsKilled"), number(p, "neutralMinionsKilled"));
             Integer gold = number(p, "goldEarned"), damage = number(p, "totalDamageDealtToChampions");
-            Long teamKills = teamTotal(info.path("participants"), number(p, "teamId"), "kills");
+            Long teamKills = teamTotal(info, MatchTeams.teamId(info, p), "kills");
             Double participation = kills == null || assists == null || teamKills == null || teamKills == 0
                     || (long) kills + assists > teamKills ? null : ((double) kills + assists) / teamKills * 100;
             Integer championKey = number(p, "championId");
@@ -32,21 +32,37 @@ public final class MatchAnalysisMapper {
             }
             players.add(new Player(text(p, "puuid"), text(p, "riotIdGameName"), text(p, "riotIdTagline"),
                     champion == null ? null : champion.id(), champion == null ? text(p, "championName") : champion.name(),
-                    number(p, "champLevel"), text(p, "teamPosition"), number(p, "teamId"), bool(p, "win"), kills, deaths, assists,
+                    number(p, "champLevel"), text(p, "teamPosition"), MatchTeams.teamId(info, p), bool(p, "win"), kills, deaths, assists,
                     kills == null || assists == null || deaths == null ? null : ((double) kills + assists) / Math.max(1, deaths),
                     cs, perMinute(cs, seconds), gold, perMinute(gold, seconds), damage, number(p, "totalDamageTaken"),
                     perMinute(damage, seconds), participation, number(p, "visionScore"), number(p, "wardsPlaced"),
                     number(p, "wardsKilled"), items, spells, runes));
         }
         List<Team> teams = new ArrayList<>();
-        for (JsonNode team : info.path("teams")) {
+        if (MatchTeams.isArena(info)) {
+            Map<Integer, List<JsonNode>> subteams = new TreeMap<>();
+            for (JsonNode player : info.path("participants"))
+                subteams.computeIfAbsent(MatchTeams.teamId(info, player), ignored -> new ArrayList<>()).add(player);
+            subteams.forEach((id, members) -> {
+                Set<Integer> placements = new HashSet<>();
+                Set<Boolean> results = new HashSet<>();
+                for (JsonNode member : members) {
+                    Integer placement = number(member, "subteamPlacement");
+                    if (placement == null) placement = number(member, "placement");
+                    placements.add(placement); results.add(bool(member, "win"));
+                }
+                teams.add(new Team(id, results.size() == 1 ? results.iterator().next() : null,
+                        teamTotal(info, id, "kills"), teamTotal(info, id, "goldEarned"), null, Map.of(),
+                        placements.size() == 1 ? placements.iterator().next() : null));
+            });
+        } else for (JsonNode team : info.path("teams")) {
             Integer id = number(team, "teamId");
             Map<String, Integer> objectives = new LinkedHashMap<>();
             team.path("objectives").fields().forEachRemaining(entry -> {
                 Integer count = number(entry.getValue(), "kills"); if (count != null) objectives.put(entry.getKey(), count);
             });
-            teams.add(new Team(id, bool(team, "win"), teamTotal(info.path("participants"), id, "kills"),
-                    teamTotal(info.path("participants"), id, "goldEarned"), bool(team.path("objectives").path("champion"), "first"), objectives));
+            teams.add(new Team(id, bool(team, "win"), teamTotal(info, id, "kills"),
+                    teamTotal(info, id, "goldEarned"), bool(team.path("objectives").path("champion"), "first"), objectives, null));
         }
         String version = info.path("gameVersion").asText("");
         String[] parts = version.split("\\.");
@@ -58,10 +74,10 @@ public final class MatchAnalysisMapper {
         return new Card(match.matchId(), match.region(), match.queueId(), match.gameMode(), match.patch(), match.gameCreation(),
                 match.gameDuration(), match.participants().stream().filter(p -> puuid.equals(p.puuid())).findFirst().orElseThrow());
     }
-    private static Long teamTotal(JsonNode participants, Integer teamId, String field) {
+    private static Long teamTotal(JsonNode info, Integer teamId, String field) {
         if (teamId == null) return null;
         long sum = 0; boolean found = false;
-        for (JsonNode p : participants) if (teamId.equals(number(p, "teamId"))) {
+        for (JsonNode p : info.path("participants")) if (teamId.equals(MatchTeams.teamId(info, p))) {
             Integer value = number(p, field); if (value == null) return null;
             sum += value; found = true;
         }

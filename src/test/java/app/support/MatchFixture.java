@@ -43,4 +43,26 @@ public final class MatchFixture {
         }
         return root;
     }
+    /** Mirrors the 18-player Arena layout: aggregate teams 100/0, player cohorts 100/200. */
+    public static ObjectNode arena(String matchId) {
+        var root = match(matchId);
+        var info = (ObjectNode) root.path("info");
+        info.put("gameMode", "CHERRY").put("queueId", 1740).put("mapId", 30);
+        var template = (ObjectNode) info.path("participants").get(0);
+        var players = info.putArray("participants");
+        var roster = ((ObjectNode) root.path("metadata")).putArray("participants");
+        for (int i = 1; i <= 18; i++) {
+            int subteam = (i - 1) / 3 + 1;
+            var player = template.deepCopy();
+            player.put("participantId", i).put("puuid", "player-" + i).put("riotIdGameName", "Player " + i)
+                    .put("teamId", subteam <= 3 ? 100 : 200).put("win", subteam <= 3)
+                    .put("playerSubteamId", subteam).put("placement", subteam).put("subteamPlacement", subteam);
+            players.add(player); roster.add("player-" + i);
+        }
+        var teams = info.putArray("teams");
+        teams.addObject().put("teamId", 100).put("win", true).putArray("bans");
+        teams.addObject().put("teamId", 0).put("win", false).putArray("bans");
+        return root;
+    }
+
 }

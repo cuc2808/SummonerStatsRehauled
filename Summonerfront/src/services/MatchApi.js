@@ -78,6 +78,7 @@ export function savedMatchCards(matches, puuid) {
         player: { puuid, championId: m.championId, championName: m.championId, win: m.win, kills: m.kills, deaths: m.deaths, assists: m.assists } }));
 }
 export function matchMode(match) {
+    if (match.gameMode === "CHERRY") return "Arena";
     return ({ 420: "Ranked Solo/Duo", 440: "Ranked Flex", 450: "ARAM" })[match.queueId] || match.gameMode || "Mode unavailable";
 }
 export function matchDuration(seconds) {

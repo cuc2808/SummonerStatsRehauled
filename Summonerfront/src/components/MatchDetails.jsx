@@ -14,23 +14,24 @@ function PlayerName({ player, region }) {
     return player.gameName && player.tagLine ? <Link to={`/account/${encodeURIComponent(player.gameName)}/${encodeURIComponent(player.tagLine)}/${encodeURIComponent(region)}`}>{player.gameName}#{player.tagLine}</Link> : "Riot ID unavailable";
 }
 function Overview({ match }) {
+    const arena = match.gameMode === "CHERRY";
     const winners = match.teams.filter(team => team.win === true);
     const objectives = [["tower", "Towers"], ["dragon", "Dragons"], ["baron", "Barons"], ["riftHerald", "Heralds"], ["horde", "Void grubs"], ["inhibitor", "Inhibitors"]];
     return <>
-        <p><strong>{winners.length ? winners.map(t => teamName(t.teamId)).join(", ") + " won" : "Winner unavailable"}</strong></p>
+        <p><strong>{arena ? "Arena results" : winners.length ? winners.map(t => teamName(t.teamId)).join(", ") + " won" : "Winner unavailable"}</strong></p>
         <p className="MutedText">{matchMode(match)} · {matchDuration(match.gameDuration)} · Patch {match.patch || "—"} · {matchDate(match.gameCreation)}</p>
         <div className={styles.teamGrid}>{match.teams.map(team => <section key={team.teamId} className={styles.team}>
-            <h4>{teamName(team.teamId)} {team.win === true ? "· Victory" : team.win === false ? "· Defeat" : ""}</h4>
+            <h4>{teamName(team.teamId)} {team.placement != null ? `· Place ${team.placement}` : team.win === true ? "· Victory" : team.win === false ? "· Defeat" : ""}</h4>
             <dl className={styles.objectives}>
-                {[["Kills", team.kills], ["Gold", team.gold], ...objectives.map(([key, name]) => [name, team.objectives[key]])].map(([name, count]) => <div key={name}><dt>{name}</dt><dd>{value(count, "", 0)}</dd></div>)}
-                <div><dt>First blood</dt><dd>{team.firstBlood == null ? "—" : team.firstBlood ? "Yes" : "No"}</dd></div>
+                {[["Kills", team.kills], ["Gold", team.gold], ...(arena ? [] : objectives.map(([key, name]) => [name, team.objectives[key]]))].map(([name, count]) => <div key={name}><dt>{name}</dt><dd>{value(count, "", 0)}</dd></div>)}
+                {!arena && <div><dt>First blood</dt><dd>{team.firstBlood == null ? "—" : team.firstBlood ? "Yes" : "No"}</dd></div>}
             </dl>
         </section>)}</div>
     </>;
 }
 function Scoreboard({ match, puuid, assets }) {
     return <>{match.teams.map(team => <section key={team.teamId}>
-        <h4>{teamName(team.teamId)} · {value(team.kills, "", 0)} kills · {value(team.gold, "", 0)} gold</h4>
+        <h4>{teamName(team.teamId)}{team.placement != null && ` · Place ${team.placement}`} · {value(team.kills, "", 0)} kills · {value(team.gold, "", 0)} gold</h4>
         <div className={styles.tableScroll} tabIndex={0} role="region" aria-label={`${teamName(team.teamId)} scoreboard`}>
             <table><caption className={styles.hidden}>{teamName(team.teamId)} scoreboard</caption>
                 <thead><tr>{["Player / champion", "Level / role", "K / D / A", "KDA", "CS / min", "Gold / min", "Damage / min", "Damage taken", "KP", "Vision / wards", "Equipment"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
@@ -66,7 +67,8 @@ function Performance({ match, puuid }) {
 export default function MatchDetails({ match, puuid, assets, timelineLoader }) {
     const [tab, setTab] = useState(0);
     const id = useId();
-    const tabs = ["Overview", "Scoreboard", "Performance", "Timeline"];
+    const arena = match.gameMode === "CHERRY";
+    const tabs = arena ? ["Overview", "Scoreboard", "Performance"] : ["Overview", "Scoreboard", "Performance", "Timeline"];
     function keyboard(event, index) {
         let next;
         if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
@@ -76,6 +78,7 @@ export default function MatchDetails({ match, puuid, assets, timelineLoader }) {
         if (next != null) { event.preventDefault(); setTab(next); event.currentTarget.parentElement.children[next].focus(); }
     }
     return <div className={styles.details}>
+        {arena && <p className="MutedText">Timeline is not available for Arena matches.</p>}
         <div className={styles.tabs} role="tablist" aria-label="Match detail sections">{tabs.map((name, index) => <button key={name} type="button" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel`} aria-selected={tab === index} tabIndex={tab === index ? 0 : -1} onClick={() => setTab(index)} onKeyDown={event => keyboard(event, index)}>{name}</button>)}</div>
         <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} tabIndex={0}>
             {tab === 0 ? <Overview match={match} /> : tab === 1 ? <Scoreboard match={match} puuid={puuid} assets={assets} /> : tab === 2 ? <Performance match={match} puuid={puuid} /> : <MatchTimeline match={match} puuid={puuid} assets={assets} loader={timelineLoader} />}

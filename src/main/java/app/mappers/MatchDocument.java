@@ -59,9 +59,10 @@ public record MatchDocument(MatchRecord record, List<MatchParticipant> participa
         Set<Integer> participantIds = new HashSet<>();
         for (JsonNode p : info.path("participants")) {
             String puuid = p.path("puuid").asText("");
-            Integer participantId = integer(p, "participantId"), teamId = integer(p, "teamId");
+            Integer participantId = integer(p, "participantId"), teamId = MatchTeams.teamId(info, p);
             require(!puuid.isBlank() && puuids.add(puuid));
-            require(participantId != null && participantIds.add(participantId) && teams.contains(teamId));
+            require(participantId != null && participantIds.add(participantId) && teamId != null
+                    && (MatchTeams.isArena(info) ? integer(p, "teamId") != null : teams.contains(teamId)));
             MatchParticipant row = new MatchParticipant();
             row.setMatchId(matchId); row.setPuuid(puuid); row.setParticipantId(participantId);
             row.setTeamId(teamId); row.setChampionId(integer(p, "championId"));
