@@ -8,6 +8,8 @@ Fase 4 tilføjer [fælles spillerstatistik og tracked-sortering i frontenden](ph
 Den kræver backend fra fase 2 og 3 installeret før den nye frontend.
 Fase 5 tilføjer [expandable matchkort og to læse-endpoints](phase-5-match-cards.md).
 Installér backenden før frontenden; der kræves ingen ny SQL-migration.
+Fase 6 viser [champion-statistik, matchups og varighedsgraf](phase-6-champion-statistics.md)
+med de eksisterende statistik-endpoints fra fase 3; der er ingen yderligere backendændring.
 
 Backend og frontend bygges i hvert sit GitHub-workflow. Pull requests bygger uden
 at publicere. Push til `main` publicerer berørte images på Docker Hub med både

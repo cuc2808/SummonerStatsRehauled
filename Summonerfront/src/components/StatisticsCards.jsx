@@ -8,15 +8,20 @@ const metrics = [
     ["killParticipation", "Kill participation", "%", 1],
 ];
 
-export default function StatisticsCards({ statistics, compact = false }) {
+export default function StatisticsCards({ statistics, compact = false, additionalMetrics = [] }) {
+    const cards = metrics.slice(0, compact ? 4 : metrics.length).map(([field, label, suffix, decimals]) => ({
+        key: field, label, suffix, decimals, value: statistics[field],
+        sample: !compact && field !== "gamesPlayed" ? `${statistics.metricSamples[field]} valid games` : null,
+    }));
+    if (!compact) cards.splice(2, 0, ...additionalMetrics);
     return <dl className={compact ? styles.compactCards : styles.cards}>
-        {metrics.slice(0, compact ? 4 : metrics.length).map(([field, label, suffix, decimals]) => (
-            <div className={styles.card} key={field}>
+        {cards.map(({ key, label, suffix, decimals, value, sample }) => (
+            <div className={styles.card} key={key}>
                 <dt>{label}</dt>
-                <dd aria-label={Number.isFinite(statistics[field]) ? undefined : "Not available"}>
-                    {formatStatistic(statistics[field], suffix, decimals)}
+                <dd aria-label={Number.isFinite(value) ? undefined : "Not available"}>
+                    {formatStatistic(value, suffix, decimals)}
                 </dd>
-                {!compact && field !== "gamesPlayed" && <small>{statistics.metricSamples[field]} valid games</small>}
+                {sample && <small>{sample}</small>}
             </div>
         ))}
     </dl>;

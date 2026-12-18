@@ -4,6 +4,7 @@ import { getChampionDetails, getChampionAbilities, abilityIconUrl } from "../ser
 import { championText, rankValues, championStats, skinName, championArt } from "../services/championDetails";
 import styles from "../styles/ChampionDetail.module.css";
 import SkinSlider from "../components/SkinSlider";
+import ChampionStatistics from "../components/ChampionStatistics";
 
 export default function ChampionDetail() {
     const { championId } = useParams();
@@ -69,7 +70,7 @@ export function ChampionProfile({ champion, abilities }) {
             </header>
 
             <nav className={styles.sectionNav} aria-label="Champion sections">
-                <a href="#overview">Overview</a><a href="#abilities">Abilities</a>
+                <a href="#overview">Overview</a><a href="#match-statistics">Match statistics</a><a href="#abilities">Abilities</a>
                 <a href="#stats">Stats</a><a href="#lore">Lore & tips</a><a href="#skins">Skins</a>
             </nav>
 
@@ -90,6 +91,8 @@ export function ChampionProfile({ champion, abilities }) {
                         ))}
                 </dl>
             </section>
+
+            <ChampionStatistics key={champion.id} championId={champion.id} championName={champion.name} />
 
             <section className={styles.section} id="abilities" aria-labelledby="abilities-heading">
                 <p className={styles.eyebrow}>THE KIT</p>

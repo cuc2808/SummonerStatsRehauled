@@ -5,7 +5,7 @@ export const DEFAULT_STATISTICS_FILTERS = { queueId: 420, limit: 20 };
 
 const count = value => Number.isSafeInteger(value) && value >= 0;
 const measurement = value => value === null || (Number.isFinite(value) && value >= 0);
-function validSummary(summary) {
+export function validSummary(summary) {
     const fields = ["winRate", "averageKda", "csPerMinute", "goldPerMinute", "damagePerMinute", "killParticipation"];
     return summary && count(summary.gamesPlayed) && count(summary.wins) && count(summary.losses)
         && summary.wins + summary.losses <= summary.gamesPlayed
@@ -15,6 +15,13 @@ function validSummary(summary) {
         && (summary.killParticipation === null || summary.killParticipation <= 100);
 }
 
+export function validDurationBuckets(buckets) {
+    return Array.isArray(buckets) && buckets.every(bucket => bucket
+        && count(bucket.fromMinutes) && (bucket.toMinutes === null || (count(bucket.toMinutes) && bucket.toMinutes > bucket.fromMinutes))
+        && count(bucket.gamesPlayed) && count(bucket.resultSamples) && bucket.resultSamples <= bucket.gamesPlayed
+        && measurement(bucket.winRate) && (bucket.winRate === null || bucket.winRate <= 100));
+}
+
 function validData(data) {
     return validSummary(data.statistics) && count(data.sample.gamesUsed) && count(data.sample.availableGames)
         && data.sample.gamesUsed <= data.sample.availableGames
@@ -22,10 +29,7 @@ function validData(data) {
         && Array.isArray(data.champions) && data.champions.every(row => row?.champion && count(row.champion.key)
             && (row.champion.id === null || (typeof row.champion.id === "string" && /^[A-Za-z0-9]+$/.test(row.champion.id)))
             && (row.champion.name === null || typeof row.champion.name === "string") && validSummary(row.statistics))
-        && Array.isArray(data.winrateByDuration) && data.winrateByDuration.every(bucket => bucket
-            && count(bucket.fromMinutes) && (bucket.toMinutes === null || (count(bucket.toMinutes) && bucket.toMinutes > bucket.fromMinutes))
-            && count(bucket.gamesPlayed) && count(bucket.resultSamples) && bucket.resultSamples <= bucket.gamesPlayed
-            && measurement(bucket.winRate) && (bucket.winRate === null || bucket.winRate <= 100));
+        && validDurationBuckets(data.winrateByDuration);
 }
 
 export async function getPlayerStatistics(puuid, filters = DEFAULT_STATISTICS_FILTERS, signal) {

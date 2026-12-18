@@ -1,5 +1,12 @@
 # React + Vite
 
+## Champion statistics (phase 6)
+
+Champion Details reads the archive statistics endpoint with position, match-region
+and sample selectors. Shared cards and the duration chart show sample sizes and
+the distinct pick/ban denominators. Matchups link to their champion pages and
+require at least 20 known same-position results. See [phase 6 behavior and checks](../deployment/phase-6-champion-statistics.md).
+
 ## Expandable match history (phase 5)
 
 Account pages share inline match cards with Overview, Scoreboard and Performance
