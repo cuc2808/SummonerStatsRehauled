@@ -10,6 +10,17 @@ import java.util.stream.Collectors;
 
 public class ChampionDAO implements IDAO<Champion, String> {
 
+    public java.util.Map<Integer, app.dtos.statistics.StatisticsDTO.ChampionReference> getReferences() {
+        try (var em = emf.createEntityManager()) {
+            java.util.Map<Integer, app.dtos.statistics.StatisticsDTO.ChampionReference> result = new java.util.HashMap<>();
+            for (Object[] row : em.createQuery("SELECT c.id, c.key, c.name FROM Champion c", Object[].class).getResultList()) {
+                int key = ((Number) row[1]).intValue();
+                result.put(key, new app.dtos.statistics.StatisticsDTO.ChampionReference((String) row[0], key, (String) row[2]));
+            }
+            return result;
+        }
+    }
+
     private final EntityManagerFactory emf;
 
     public ChampionDAO(EntityManagerFactory emf) {

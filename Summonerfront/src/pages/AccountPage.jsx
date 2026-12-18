@@ -6,6 +6,7 @@ import styles from "../styles/AccountPage.module.css";
 import Background from "../components/Background";
 import AccountRefreshControl from "../components/AccountRefreshControl";
 import PlayerStatistics from "../components/PlayerStatistics";
+import MatchHistory from "../components/MatchHistory";
 
 const winrateLabels = [
     ["soloDuoWinrate", "Solo/Duo", "RANKED_SOLO_5x5"],
@@ -20,12 +21,6 @@ function formatDate(timestamp) {
         return "Not available";
     }
     return new Date(timestamp).toLocaleString();
-}
-
-function formatDuration(seconds) {
-    if (!Number.isFinite(seconds) || seconds < 0) return "Not available";
-    const minutes = Math.floor(seconds / 60);
-    return `${minutes}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
 function formatWinrate(value) {
@@ -222,41 +217,7 @@ function AccountContent({ summonerName, summonerTag, summonerRegion, recentSearc
 
             <PlayerStatistics key={identity?.puuid} puuid={identity?.puuid} revision={account} />
 
-            <section className={styles.section} aria-labelledby="matches-heading">
-                <h2 id="matches-heading">Match history</h2>
-                {Array.isArray(matches) && matches.length > 0 ? (
-                    <ul className={styles.matches}>
-                        {[...matches]
-                            .sort((a, b) => (b.gameCreation ?? 0) - (a.gameCreation ?? 0))
-                            .map((match, index) => (
-                                <li className={styles.match} key={match.matchId ?? index}>
-                                    <div>
-                                        <p className={match.win === true ? styles.victory : match.win === false ? styles.defeat : undefined}>
-                                            {match.win === true ? "Victory" : match.win === false ? "Defeat" : "Result unavailable"}
-                                        </p>
-                                        <h3>{match.championId ?? "Champion unavailable"}</h3>
-                                        <p className="MutedText">{formatDate(match.gameCreation)}</p>
-                                    </div>
-                                    <div>
-                                        <p className={styles.kda}>
-                                            {match.kills ?? "?"} / {match.deaths ?? "?"} / {match.assists ?? "?"}
-                                        </p>
-                                        <p className="MutedText">Kills / Deaths / Assists</p>
-                                    </div>
-                                    <div>
-                                        <p>Duration: {formatDuration(match.gameDuration)}</p>
-                                        <p className="MutedText">Region: {match.region ?? "Not available"}</p>
-                                        <p className="MutedText">Match ID: {match.matchId ?? "Not available"}</p>
-                                    </div>
-                                </li>
-                            ))}
-                    </ul>
-                ) : (
-                    <p className="MutedText">
-                        {Array.isArray(matches) ? "No matches found." : "Match history is not available."}
-                    </p>
-                )}
-            </section>
+            <MatchHistory key={identity?.puuid} puuid={identity?.puuid} initialMatches={matches} revision={account} />
 
             <details className={styles.details}>
                 <summary>Match history IDs ({Array.isArray(matchIds) ? matchIds.length : "unavailable"})</summary>

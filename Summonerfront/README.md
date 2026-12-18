@@ -1,5 +1,11 @@
 # React + Vite
 
+## Expandable match history (phase 5)
+
+Account pages share inline match cards with Overview, Scoreboard and Performance
+tabs. Only one card opens at a time; full details load on demand and are reused
+when reopening. See [data flow and targeted checks](../deployment/phase-5-match-cards.md).
+
 ## Player statistics (phase 4)
 
 Main Account, public account search results and tracked-account detail links all
