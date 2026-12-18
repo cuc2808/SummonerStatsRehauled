@@ -72,7 +72,7 @@ public class ParticipantDTO {
     @JsonProperty("firstTowerKill")
     boolean firstTowerKill;
     @JsonProperty("gameEndedInEarlySurrender")
-    boolean gameEndenInEarlySurrender;
+    boolean gameEndedInEarlySurrender;
     @JsonProperty("gameEndedInSurrender")
     boolean gameEndedInSurrender;
     @JsonProperty("holdPings")
@@ -174,9 +174,8 @@ public class ParticipantDTO {
     int playerScore11;
     @JsonProperty("pentaKills")
     int pentaKills;
-    //UNUSED ***
-    //@JsonProperty("perks")
-    //PerksDTO perks;
+    @JsonProperty("perks")
+    com.fasterxml.jackson.databind.JsonNode perks;
     @JsonProperty("physicalDamageDealt")
     int physicalDamageDealt;
     @JsonProperty("physicalDamageDealtToChampions")

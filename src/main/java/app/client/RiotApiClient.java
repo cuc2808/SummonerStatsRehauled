@@ -9,10 +9,11 @@ import app.dtos.matchdtos.MatchDTO;
 import app.utils.Utils;
 import com.fasterxml.jackson.databind.JsonNode;
 import app.exceptions.RiotApiException;
+import app.daos.MatchRecordDAO;
+import app.service.MatchService;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.time.Duration;
 
 public class RiotApiClient {
     // APIKEY
@@ -20,7 +21,8 @@ public class RiotApiClient {
 
     // Shared reader also shares rate-limit cooldowns across requests.
     private static APIReader apiReader = new APIReader();
-    private static final MatchResponseCache matchCache = new MatchResponseCache(64, Duration.ofMinutes(30));
+    private static final MatchService matches = new MatchService(
+            new MatchRecordDAO(), RiotApiClient::downloadMatch);
 
     // API URLs - Named after operation:
     private static final String URLGetAccountIdentityFromPUUID = "https://REGION.api.riotgames.com/riot/account/v1/accounts/by-puuid/PUUID?api_key=" + apiKey;
@@ -76,12 +78,12 @@ public class RiotApiClient {
 
     //MATCH FROM ID
     public MatchDTO getMatchFromId(String region, String matchId) {
-        String url = matchURL;
-        url = url.replace("REGION", region);
-        url = url.replace("MATCHID", matchId);
-        String requestUrl = url;
-        return matchCache.get(region + "/" + matchId,
-                () -> apiReader.getWithJackson(requestUrl, MatchDTO.class));
+        return matches.getMatch(region, matchId);
+    }
+
+    private static JsonNode downloadMatch(String region, String matchId) {
+        String url = matchURL.replace("REGION", region).replace("MATCHID", matchId);
+        return apiReader.getWithJackson(url, JsonNode.class);
     }
 
     //MATCH HISTORY IN LIST
@@ -126,25 +128,8 @@ public class RiotApiClient {
 
     //CONTINENT GET
     public String getContinentFromRegion(String region) {
-        if (region.equals("euw1") ||
-                region.equals("eun1") ||
-                region.equals("tr1") ||
-                region.equals("ru")) {
-            return "europe";
-        }
-
-        if (region.equals("na1") ||
-                region.equals("br1") ||
-                region.equals("la1") ||
-                region.equals("la2")) {
-            return "americas";
-        }
-
-        if (region.equals("kr") ||
-                region.equals("jp1")) {
-            return "asia";
-        }
-
-        return "sea";
+        String routing = RiotRegions.routing(region);
+        if (routing == null) throw new app.exceptions.ApiException(HttpStatus.BAD_REQUEST, "Unsupported region.");
+        return routing;
     }
 }

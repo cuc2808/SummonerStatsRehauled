@@ -4,8 +4,6 @@ import app.dtos.matchdtos.MatchDTO;
 import app.dtos.matchdtos.MatchPreviewDTO;
 import app.dtos.matchdtos.ParticipantDTO;
 import app.entities.MatchPreview;
-import jakarta.persistence.Column;
-import jakarta.persistence.Id;
 
 public class MatchMapper {
     public MatchPreview toEntity(MatchDTO dto, String puuid) {
@@ -39,8 +37,8 @@ public class MatchMapper {
                 matchPreview.getKills(),
                 matchPreview.getDeaths(),
                 matchPreview.getAssists(),
-                matchPreview.getGameCreation(),
-                matchPreview.getGameDuration()
+                matchPreview.getGameDuration(),
+                matchPreview.getGameCreation()
         );
     }
 
@@ -61,8 +59,8 @@ public class MatchMapper {
                 participant.getKills(),
                 participant.getDeaths(),
                 participant.getAssists(),
-                dto.getInfo().getGameCreation(),
-                dto.getInfo().getGameDuration()
+                dto.getInfo().getGameDuration(),
+                dto.getInfo().getGameCreation()
                 );
         return matchPreviewDTO;
     }

@@ -18,7 +18,7 @@ public class TeamDTO {
     @JsonProperty("bans")
     List<BanDTO> bans;
     @JsonProperty("objectives")
-    ObjectiveDTO objectives;
+    ObjectivesDTO objectives;
     @JsonProperty("teamId")
     int teamId;
     @JsonProperty("win")

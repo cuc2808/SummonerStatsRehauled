@@ -12,7 +12,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /** Bounded cache of completed matches, with one download for overlapping requests. */
-final class MatchResponseCache {
+public final class MatchResponseCache {
     private record Entry(MatchDTO value, long created) {}
     private final LinkedHashMap<String, Entry> entries = new LinkedHashMap<>(16, 0.75f, true);
     private final ConcurrentHashMap<String, CompletableFuture<MatchDTO>> pending = new ConcurrentHashMap<>();
@@ -20,7 +20,7 @@ final class MatchResponseCache {
     private final long lifetime;
     private final LongSupplier clock;
 
-    MatchResponseCache(int maximumEntries, Duration lifetime) {
+    public MatchResponseCache(int maximumEntries, Duration lifetime) {
         this(maximumEntries, lifetime, System::nanoTime);
     }
 
@@ -31,7 +31,7 @@ final class MatchResponseCache {
         this.clock = clock;
     }
 
-    MatchDTO get(String key, Supplier<MatchDTO> download) {
+    public MatchDTO get(String key, Supplier<MatchDTO> download) {
         MatchDTO cached = fresh(key);
         if (cached != null) return cached;
         CompletableFuture<MatchDTO> future = new CompletableFuture<>();

@@ -22,5 +22,8 @@ final class EntityRegistry {
         configuration.addAnnotatedClass(Champion.class);
         configuration.addAnnotatedClass(app.entities.ChampionSkin.class);
         configuration.addAnnotatedClass(MatchPreview.class);
+        configuration.addAnnotatedClass(app.entities.MatchRecord.class);
+        configuration.addAnnotatedClass(app.entities.MatchParticipant.class);
+        configuration.addAnnotatedClass(app.entities.MatchBan.class);
     }
 }

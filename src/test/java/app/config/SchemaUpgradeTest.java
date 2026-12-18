@@ -63,6 +63,10 @@ class SchemaUpgradeTest {
                 try (EntityManagerFactory factory = config.buildSessionFactory()) {
                     sql.execute(migration);
                     sql.execute(migration); // A repeated rollout must not duplicate tracking entries.
+                    // Phase 2 must also work if Hibernate's update mode created its tables first.
+                    String archiveMigration = Files.readString(Path.of("deployment", "migrate-match-archive.sql"));
+                    sql.execute(archiveMigration);
+                    sql.execute(archiveMigration);
                     try (var em = factory.createEntityManager()) {
                         User user = em.find(User.class, 1L);
                         assertEquals("existing-user", user.getUsername());

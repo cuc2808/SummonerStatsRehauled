@@ -1,26 +1,41 @@
 package app.controllers;
 
-import io.javalin.http.HttpStatus;
-
 import app.client.RiotApiClient;
-import app.daos.MatchPreviewDAO;
+import app.dtos.matchdtos.MatchRequestDTO;
 import app.dtos.matchdtos.MatchDTO;
-import app.dtos.matchdtos.MatchPreviewDTO;
-import app.entities.MatchPreview;
+import app.exceptions.ApiException;
+import app.service.MatchService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.http.Context;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import io.javalin.http.HttpStatus;
+import java.util.function.BiFunction;
 
 public class MatchController {
-    private RiotApiClient riotApiClient = new RiotApiClient();
-    private static final Logger logger = LoggerFactory.getLogger(MatchController.class);
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private final BiFunction<String, String, MatchDTO> find;
 
+    public MatchController() { this(new RiotApiClient()::getMatchFromId); }
+    public MatchController(BiFunction<String, String, MatchDTO> find) { this.find = find; }
+
+    /** Keep the existing POST contract; only matchId and region are required. */
     public void getMatchDetails(Context ctx) {
-        MatchPreviewDTO matchPreviewDTO = ctx.bodyAsClass(MatchPreviewDTO.class);
+        MatchRequestDTO request;
+        try {
+            request = JSON.readValue(ctx.body(), MatchRequestDTO.class);
+        } catch (JsonProcessingException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Request body must be a valid match request.");
+        }
+        if (request == null) throw new ApiException(HttpStatus.BAD_REQUEST, "A match request is required.");
+        respond(ctx, request.region(), request.matchId());
+    }
 
-        MatchDTO matchDTO = riotApiClient.getMatchFromId(riotApiClient.getContinentFromRegion(matchPreviewDTO.region()), matchPreviewDTO.matchId());
+    public void getMatch(Context ctx) {
+        respond(ctx, ctx.queryParam("region"), ctx.pathParam("matchId"));
+    }
 
-        logger.info("MATCH DETAILS ID: {}, REGION {}", matchDTO.getInfo().getGameId(), matchPreviewDTO.region());
-        ctx.status(HttpStatus.OK).json(matchDTO);
+    private void respond(Context ctx, String region, String matchId) {
+        String routing = MatchService.routingFor(region, matchId);
+        ctx.status(HttpStatus.OK).json(find.apply(routing, matchId));
     }
 }
