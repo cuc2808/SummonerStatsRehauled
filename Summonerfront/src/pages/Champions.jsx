@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { getChampions } from "../services/ApiClient";
 import { getChampionAbilities, abilityIconUrl, DATA_DRAGON_VERSION } from "../services/ChampionApi";
 import styles from "../styles/Champion.module.css";
@@ -54,8 +55,9 @@ function ChampionCard({ champion }) {
     }
 
     return (
-        <div className={styles.champCard} tabIndex={0} role="group" aria-label={`${champion.name} abilities`}
+        <div className={styles.champCard}
              onMouseEnter={requestAbilities} onFocus={requestAbilities}>
+            <Link className={styles.champLink} to={`/champions/${encodeURIComponent(champion.id)}`} aria-label={`View ${champion.name}`}>
             <img
                 src={`https://ddragon.leagueoflegends.com/cdn/${DATA_DRAGON_VERSION}/img/champion/${champion.id}.png`}
                 alt={champion.name}
@@ -65,6 +67,7 @@ function ChampionCard({ champion }) {
                 <h3>{champion.name}</h3>
                 <p>{champion.title}</p>
             </div>
+            </Link>
             <div className={styles.abilityContainer}>
                 {error ? (
                     <div className={styles.abilityStatus}>

@@ -1,0 +1,427 @@
+.page {
+  width: 100%;
+  max-width: 1280px;
+  min-width: 0;
+  margin-inline: auto;
+  padding-bottom: 4rem;
+  overflow-wrap: anywhere;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(340px, 42vw, 500px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.heroImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 30%;
+  z-index: -2;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(9,12,17,.94), rgba(9,12,17,.2) 85%), linear-gradient(0deg, rgba(9,12,17,.86), transparent 80%);
+  z-index: -1;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-height: inherit;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: .14em;
+  margin: 0 0 .75rem;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: 1.1;
+}
+
+.subtitle {
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  color: var(--text);
+  margin: .75rem 0 1.5rem;
+  text-transform: capitalize;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.badges span {
+  padding: .35rem .7rem;
+  border: 1px solid rgba(217,181,117,.5);
+  border-radius: 4px;
+  background: rgba(9,12,17,.6);
+  color: var(--accent);
+  font-size: .8rem;
+}
+
+.sectionNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sectionNav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  padding-block: .25rem;
+}
+
+.sectionNav a:hover, .sectionNav a:focus-visible {
+  color: var(--accent);
+}
+
+.section {
+  margin-top: 3rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.section h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin: 0 0 1.5rem;
+}
+
+.prose {
+  white-space: pre-line;
+  line-height: 1.85;
+  color: var(--text-muted);
+  margin: 0;
+  max-width: 85ch;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.ratings {
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-dark);
+}
+
+.ratings > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .5rem;
+  font-size: .85rem;
+}
+
+.ratings dt {
+  color: var(--text-muted);
+}
+
+.ratings dd {
+  margin: 0;
+}
+
+.ratingTrack {
+  grid-column: 1 / -1;
+  display: block;
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ratingTrack > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.abilityPicker {
+  display: flex;
+  gap: .65rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.abilityPicker button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem;
+  min-width: 64px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.abilityPicker img {
+  width: 42px;
+  height: 42px;
+  border-radius: 4px;
+}
+
+.abilityPicker button[aria-pressed="true"], .abilityPicker button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-muted);
+}
+
+.abilityDetails {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-dark);
+}
+
+.abilityDetails h3 {
+  font-size: 1.4rem;
+  margin: 0 0 1rem;
+}
+
+.abilityValues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2.5rem;
+  margin: 1.5rem 0 0;
+}
+
+.abilityValues dt, .statsGrid dt {
+  color: var(--text-muted);
+  font-size: .8rem;
+  margin-bottom: .5rem;
+}
+
+.abilityValues dd {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: .85rem;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: .85rem;
+  margin: 0;
+}
+
+.statsGrid > div {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+}
+
+.statsGrid dd {
+  font-size: 1.5rem;
+  margin: 0 0 .4rem;
+  font-weight: 500;
+}
+
+.growth {
+  color: var(--accent);
+  font-size: .75rem;
+}
+
+.tipsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.tipCard {
+  padding: 1.5rem;
+  background: var(--surface-dark);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.tipCard h3 {
+  color: var(--accent);
+  font-size: 1rem;
+  margin: 0 0 1rem;
+}
+
+.tipCard ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.tipCard li {
+  padding-left: .25rem;
+  margin-top: .75rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+}
+
+.count {
+  font-size: .85rem;
+  color: var(--accent);
+  vertical-align: middle;
+  margin-left: .4rem;
+}
+
+.skinPreview {
+  margin: 0 0 1rem;
+  background: var(--surface-dark);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.skinPreview > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.skinPreview figcaption {
+  padding: 1rem 1.25rem;
+  color: var(--accent);
+}
+
+.skinGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+  gap: .75rem;
+}
+
+.skinGrid button {
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-dark);
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.skinGrid button[aria-pressed="true"], .skinGrid button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.skinGrid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top;
+}
+
+.skinGrid span {
+  display: block;
+  padding: .65rem;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.retry {
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: .7rem 1rem;
+  color: var(--accent);
+  background: var(--surface-dark);
+  cursor: pointer;
+}
+
+.page button:focus-visible, .page a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+
+@media (max-width: 900px) {
+  .overview, .tipsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 480px) {
+  .hero {
+    min-height: 360px;
+  }
+
+  .heroImage {
+    object-position: 60% center;
+  }
+
+  .hero::before {
+    background: linear-gradient(0deg, rgba(9,12,17,.95), rgba(9,12,17,.15));
+  }
+
+  .abilityPicker {
+    gap: .4rem;
+  }
+
+  .abilityPicker button {
+    min-width: 0;
+    flex: 1;
+    padding: .45rem .25rem;
+  }
+
+  .abilityPicker img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sectionNav {
+    gap: .75rem 1rem;
+    font-size: .85rem;
+  }
+
+  .section {
+    margin-top: 2.5rem;
+  }
+
+}

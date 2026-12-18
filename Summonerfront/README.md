@@ -1,5 +1,18 @@
 # React + Vite
 
+## Champion pages
+
+Champion cards link to `/champions/:championId`, for example `/champions/Ahri`.
+The public profile combines stored champion details and abilities from
+`GET /api/champion/{id}` and `GET /api/champion/{id}/abilities`.
+It shows the champion's roles, ratings, abilities with rank values, base stats,
+lore, gameplay tips, and a selectable skin gallery. Descriptions are rendered as
+text, with catalog formatting and entities converted to readable text.
+
+Both endpoints use database data. A page refresh or direct link works through
+the existing SPA fallback. Missing champions show an error with a link back to
+the list; interrupted requests are cancelled when navigating away.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

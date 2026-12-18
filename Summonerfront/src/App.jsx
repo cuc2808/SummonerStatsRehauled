@@ -3,6 +3,7 @@ import AccountPage from "./pages/AccountPage";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Overview from "./pages/Overview";
 import Champions from "./pages/Champions";
+import ChampionDetail from "./pages/ChampionDetail";
 import ChampionsTierList from "./pages/ChampionsTierList";
 import Leaderboards from "./pages/Leaderboards";
 import Community from "./pages/Community";
@@ -31,6 +32,7 @@ function App() {
             <Route path="/account/:summonerName/:summonerTag/:summonerRegion" element={<AccountPage />} />
             <Route path="/champions" element={<Champions />} />
             <Route path="/champions/tierlist" element={<ChampionsTierList />} />
+            <Route path="/champions/:championId" element={<ChampionDetail />} />
             <Route path="/leaderboards" element={<Leaderboards />} />
             <Route path="/community" element={<Community />} />
             <Route path="/profile" element={<Profile />} />

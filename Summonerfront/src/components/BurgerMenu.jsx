@@ -76,7 +76,9 @@ function BurgerMenu({ location }) {
         menuItems[location.pathname].push({label: "Recent Search", to: recentSearch});
     }
 
-    const currentMenuItems = isAccountPage
+    const isChampionPage = !matchPath("/champions/tierlist", location.pathname)
+        && matchPath("/champions/:championId", location.pathname);
+    const currentMenuItems = isChampionPage ? menuItems["/champions"] : isAccountPage
         ? [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}, {label: "Recent Search", to: location.pathname}]
         : menuItems[location.pathname];
 
@@ -87,7 +89,7 @@ function BurgerMenu({ location }) {
                 <div className={styles.menuHeader}>
                     {isOpen && (
                         <p className={styles.pageName}>
-                            {isAccountPage ? "Recent Search" : (pageNames[location.pathname] ?? "")}
+                            {isChampionPage ? "Champion Details" : isAccountPage ? "Recent Search" : (pageNames[location.pathname] ?? "")}
                         </p>
                     )}
                         <button

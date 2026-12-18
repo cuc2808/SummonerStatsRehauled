@@ -15,7 +15,7 @@
     flex-direction: column;
     align-items: center;
     width: 150px;
-    padding: 15px;
+    padding: 0;
     box-sizing: border-box;
     background-color: #111827;
     border: 1px solid #c8aa6e;
@@ -27,6 +27,23 @@
     height: 100px;
     object-fit: cover;
     border-radius: 6px;
+}
+
+.champLink {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+    color: inherit;
+    text-decoration: none;
+    border-radius: inherit;
+}
+
+.champLink:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
 }
 
 .champInfo {

@@ -1,7 +1,19 @@
 export const DATA_DRAGON_VERSION = "16.24.1";
 
+export async function getChampionDetails(championId, signal) {
+    const response = await fetch(`/api/champion/${encodeURIComponent(championId)}`, { signal });
+    if (response.status === 404) throw new Error("Champion not found.");
+    if (!response.ok) throw new Error(`Could not load champion (HTTP ${response.status}).`);
+    const data = await response.json();
+    if (!data || data.id !== championId || typeof data.name !== "string" || !data.name) {
+        throw new Error("Champion details are unavailable.");
+    }
+    return data;
+}
+
 export async function getChampionAbilities(championId, signal) {
     const response = await fetch(`/api/champion/${encodeURIComponent(championId)}/abilities`, { signal });
+    if (response.status === 404) throw new Error("Champion not found.");
     if (!response.ok) throw new Error(`Could not load abilities (HTTP ${response.status}).`);
     const data = await response.json();
     const slots = ["PASSIVE", "Q", "W", "E", "R"];
