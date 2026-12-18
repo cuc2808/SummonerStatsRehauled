@@ -53,6 +53,7 @@ public class ApplicationConfig {
             config.router.apiBuilder(accountRoutes.getAccountRoutes());
             config.router.apiBuilder(matchRoutes.getAccountRoutes());
             config.router.apiBuilder(championRoutes.getChampionRoutes());
+            config.router.apiBuilder(new app.routes.StatisticsRoutes(new app.controllers.StatisticsController()).getRoutes());
             config.router.apiBuilder(splashRoutes.getRoutes());
             config.router.apiBuilder(userProfileRoutes.getRoutes());
             ApiCors.configure(config);

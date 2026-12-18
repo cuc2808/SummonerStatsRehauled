@@ -2,6 +2,8 @@
 
 Fase 2 tilføjer et permanent kamparkiv. Se [installation og test af kamparkivet](phase-2-match-archive.md)
 før den pågældende backendversion publiceres; SQL-migreringen skal køres særskilt.
+Fase 3 tilføjer [statistik-endpoints og dokumenterede beregningsregler](phase-3-statistics.md)
+oven på kamparkivet uden yderligere schemaændringer.
 
 Backend og frontend bygges i hvert sit GitHub-workflow. Pull requests bygger uden
 at publicere. Push til `main` publicerer berørte images på Docker Hub med både
