@@ -47,7 +47,10 @@ public class ApplicationConfig {
                 new UserProfileDAO(HibernateConfig.getEntityManagerFactory())));
 
 
+        var collector = new app.service.CollectionScheduler();
         Javalin app = Javalin.create(config -> {
+            config.events.serverStarted(collector::start);
+            config.events.serverStopping(collector::close);
             config.router.apiBuilder(securityRoutes.getSecurityRoutes());
             config.router.apiBuilder(securityRoutes.getSecuredRoutes());
             config.router.apiBuilder(accountRoutes.getAccountRoutes());

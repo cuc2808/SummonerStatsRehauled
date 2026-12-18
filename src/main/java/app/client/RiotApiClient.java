@@ -86,6 +86,24 @@ public class RiotApiClient {
         return apiReader.getWithJackson(url, JsonNode.class);
     }
 
+    // Background collection uses the same transport, application/method budgets and cooldowns.
+    public JsonNode collectionLeague(String platform, String tier, String division, int page) {
+        return apiReader.getWithJackson("https://" + platform.toLowerCase(java.util.Locale.ROOT)
+                + ".api.riotgames.com/lol/league/v4/entries/RANKED_SOLO_5x5/" + tier + "/" + division
+                + "?page=" + page + "&api_key=" + apiKey, JsonNode.class);
+    }
+
+    public String[] collectionIds(String platform, String puuid, long from, long to) {
+        return apiReader.getWithJackson("https://" + getContinentFromRegion(platform)
+                + ".api.riotgames.com/lol/match/v5/matches/by-puuid/"
+                + java.net.URLEncoder.encode(puuid, java.nio.charset.StandardCharsets.UTF_8)
+                + "/ids?queue=420&start=0&count=5&startTime=" + from + "&endTime=" + to + "&api_key=" + apiKey, String[].class);
+    }
+
+    public JsonNode collectionMatch(String platform, String matchId) {
+        return downloadMatch(getContinentFromRegion(platform), matchId);
+    }
+
     //MATCH HISTORY IN LIST
     public List<MatchDTO> getMatchHistoryInMatchDTOs(String[] matchIds, String region) {
         List<MatchDTO> matchHistory = new ArrayList<>();

@@ -35,36 +35,41 @@ final class RiotRequestBudget {
         return host != null && host.toLowerCase(Locale.ROOT).endsWith(".api.riotgames.com");
     }
 
-    void acquire(String host) {
-        Bucket bucket = buckets.computeIfAbsent(host, ignored -> new Bucket(clock.getAsLong()));
+    void acquire(String host) { acquire(host, null, false); }
+
+    void acquire(String host, String method, boolean background) {
         long started = clock.getAsLong();
         while (true) {
             long wait;
-            synchronized (bucket) {
+            synchronized (buckets) {
                 long now = clock.getAsLong();
+                var selected = new java.util.ArrayList<Bucket>();
+                selected.add(buckets.computeIfAbsent(host, ignored -> new Bucket(now)));
+                if (method != null) selected.add(buckets.computeIfAbsent(host + "#" + method, ignored -> new Bucket(now)));
+                if (background) selected.add(buckets.computeIfAbsent(host + "#background", ignored -> {
+                    Bucket bucket = new Bucket(now);
+                    bucket.windows = new LinkedHashMap<>();
+                    bucket.windows.put(TimeUnit.SECONDS.toNanos(120), new Window(10, TimeUnit.SECONDS.toNanos(120), now));
+                    return bucket;
+                }));
                 wait = 0;
-                for (Window window : bucket.windows.values()) {
+                for (int i = 0; i < selected.size(); i++) for (Window window : selected.get(i).windows.values()) {
                     window.refresh(now);
-                    if (window.used >= window.limit) {
-                        wait = Math.max(wait, window.duration - (now - window.started));
-                    }
+                    long ceiling = background && i < selected.size() - 1 ? window.limit / 2 : window.limit;
+                    if (window.used >= ceiling) wait = Math.max(wait, window.duration - (now - window.started));
                 }
                 if (wait == 0) {
-                    for (Window window : bucket.windows.values()) window.used++;
+                    for (Bucket bucket : selected) for (Window window : bucket.windows.values()) window.used++;
                     return;
                 }
-                if (wait > maximumWait - (now - started)) {
-                    throw new RiotApiException(HttpStatus.TOO_MANY_REQUESTS,
-                            "Riot API rate limit exceeded. Please try again later.",
-                            Math.max(1, (wait + 999_999_999L) / 1_000_000_000L));
-                }
+                if (background) throw new RiotTraffic.Deferred();
+                if (wait > maximumWait - (now - started)) throw new RiotApiException(HttpStatus.TOO_MANY_REQUESTS,
+                        "Riot API rate limit exceeded. Please try again later.", Math.max(1, (wait + 999_999_999L) / 1_000_000_000L));
             }
-            try {
-                sleeper.sleep(wait);
-            } catch (InterruptedException exception) {
+            try { sleeper.sleep(wait); }
+            catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
-                throw new RiotApiException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "Waiting for the Riot API was interrupted. Please try again later.");
+                throw new RiotApiException(HttpStatus.SERVICE_UNAVAILABLE, "Waiting for the Riot API was interrupted. Please try again later.");
             }
         }
     }
@@ -74,7 +79,7 @@ final class RiotRequestBudget {
         if (limits.isEmpty()) return;
         Map<Long, Long> counts = parse(countsHeader, true);
         Bucket bucket = buckets.computeIfAbsent(host, ignored -> new Bucket(clock.getAsLong()));
-        synchronized (bucket) {
+        synchronized (buckets) {
             long now = clock.getAsLong();
             Map<Long, Window> replacement = new LinkedHashMap<>();
             for (var entry : limits.entrySet()) {
@@ -93,7 +98,7 @@ final class RiotRequestBudget {
         if (seconds == null || seconds < 0 || seconds > 86400) return;
         Bucket bucket = buckets.get(host);
         if (bucket == null) return;
-        synchronized (bucket) {
+        synchronized (buckets) {
             long reset = clock.getAsLong() + TimeUnit.SECONDS.toNanos(seconds);
             for (Window window : bucket.windows.values()) {
                 if (window.used >= window.limit) {

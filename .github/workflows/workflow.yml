@@ -9,6 +9,7 @@ on:
       - '.dockerignore'
       - 'deployment/migrate-tracked-accounts.sql'
       - 'deployment/migrate-match-archive.sql'
+      - 'deployment/migrate-match-collection.sql'
       - '.github/workflows/workflow.yml'
   pull_request:
     branches: [ main ]
@@ -19,6 +20,7 @@ on:
       - '.dockerignore'
       - 'deployment/migrate-tracked-accounts.sql'
       - 'deployment/migrate-match-archive.sql'
+      - 'deployment/migrate-match-collection.sql'
       - '.github/workflows/workflow.yml'
 permissions:
   contents: read
@@ -38,7 +40,7 @@ jobs:
           distribution: 'temurin'
       -
         name: Test configuration, authentication and profiles
-        run: mvn --batch-mode -Dtest=UtilsTest,ExceptionHandlersTest,SecurityRoutesTest,SchemaUpgradeTest,MatchPreviewDAOTest,AccountSnapshotDAOTest,RiotRequestBudgetTest,MatchResponseCacheTest,ChampionCatalogTest,MatchRecordDAOTest,MatchServiceTest,MatchRoutesTest,MatchDownloadTest,StatisticsCalculatorTest,StatisticsFilterTest,StatisticsDAOTest,StatisticsServiceTest,StatisticsRoutesTest,MatchAnalysisTest test
+        run: mvn --batch-mode -Dtest=UtilsTest,ExceptionHandlersTest,SecurityRoutesTest,SchemaUpgradeTest,MatchPreviewDAOTest,AccountSnapshotDAOTest,RiotRequestBudgetTest,RiotTrafficTest,MatchCollectorTest,CollectionDAOTest,MatchResponseCacheTest,ChampionCatalogTest,MatchRecordDAOTest,MatchServiceTest,MatchRoutesTest,MatchDownloadTest,StatisticsCalculatorTest,StatisticsFilterTest,StatisticsDAOTest,StatisticsServiceTest,StatisticsRoutesTest,MatchAnalysisTest test
       -
         name: Build with Maven
         run: mvn --batch-mode --update-snapshots package -DskipTests

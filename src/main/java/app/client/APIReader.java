@@ -33,10 +33,18 @@ public class APIReader {
     // Gives raw JSON as String
     public String readAPI(String url) {
         HttpRequest request = createRequest(url);
+        if (!RiotRequestBudget.appliesTo(request.uri().getHost())) return readRequest(request, false);
+        boolean background = RiotTraffic.isBackground();
+        if (!RiotTraffic.SHARED.begin(background)) throw new RiotTraffic.Deferred();
+        try { return readRequest(request, background); }
+        finally { RiotTraffic.SHARED.end(background); }
+    }
+
+    private String readRequest(HttpRequest request, boolean background) {
         String host = request.uri().getHost();
         rateLimitHandler.checkAllowed(host);
         if (RiotRequestBudget.appliesTo(host)) {
-            riotBudget.acquire(host);
+            riotBudget.acquire(host, methodKey(request.uri().getPath()), background);
             rateLimitHandler.checkAllowed(host);
         }
 
@@ -45,11 +53,26 @@ public class APIReader {
             riotBudget.observe(host,
                     response.headers().firstValue("X-App-Rate-Limit").orElse(null),
                     response.headers().firstValue("X-App-Rate-Limit-Count").orElse(null));
+            riotBudget.observe(host + "#" + methodKey(request.uri().getPath()),
+                    response.headers().firstValue("X-Method-Rate-Limit").orElse(null),
+                    response.headers().firstValue("X-Method-Rate-Limit-Count").orElse(null));
         }
         if (response.statusCode() != HttpStatus.OK.getCode()) {
             throw responseException(response, host);
         }
         return response.body();
+    }
+
+    static String methodKey(String path) {
+        if (path.matches("/lol/match/v5/matches/by-puuid/[^/]+/ids")) return "match-ids";
+        if (path.matches("/lol/match/v5/matches/[^/]+")) return "match-details";
+        if (path.startsWith("/lol/league/v4/entries/by-puuid/")) return "rank-by-puuid";
+        if (path.startsWith("/lol/league/v4/entries/")) return "league-entries";
+        if (path.startsWith("/riot/account/v1/accounts/by-riot-id/")) return "account-by-riot-id";
+        if (path.startsWith("/riot/account/v1/accounts/by-puuid/")) return "account-by-puuid";
+        if (path.startsWith("/lol/summoner/v4/summoners/by-puuid/")) return "summoner-by-puuid";
+        if (path.startsWith("/riot/account/v1/region/")) return "active-region";
+        return path.replaceAll("(?<=/)[^/]+$", "{id}");
     }
 
     private HttpRequest createRequest(String url) {
@@ -83,7 +106,10 @@ public class APIReader {
             case TOO_MANY_REQUESTS -> {
                 String retryAfter = response.headers().firstValue("Retry-After").orElse(null);
                 Long seconds = rateLimitHandler.recordRetryAfter(host, retryAfter);
-                if (RiotRequestBudget.appliesTo(host)) riotBudget.resumeAfter(host, seconds);
+                if (RiotRequestBudget.appliesTo(host)) {
+                    riotBudget.resumeAfter(host, seconds);
+                    riotBudget.resumeAfter(host + "#" + methodKey(response.uri().getPath()), seconds);
+                }
                 yield new RiotApiException(HttpStatus.TOO_MANY_REQUESTS, "Riot API rate limit exceeded. Please try again later.", seconds);
             }
             case INTERNAL_SERVER_ERROR, BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT -> new RiotApiException(HttpStatus.SERVICE_UNAVAILABLE, "The external API is temporarily unavailable. Please try again later.");
