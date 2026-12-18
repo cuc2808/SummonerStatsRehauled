@@ -44,7 +44,7 @@ test("main account edit handles guests, empty profiles and existing accounts", a
 test("main account lookup validates Riot IDs and surfaces lookup failures", async (t) => {
     const server = await createServer({ server: { middlewareMode: true, ws: false }, appType: "custom" });
     try {
-        const { riotSearchValues, findAccountIdentity } = await server.ssrLoadModule("/src/services/ApiClient.jsx");
+        const { riotSearchValues, findAccountIdentity } = await server.ssrLoadModule("/src/services/ApiClient.js");
         const search = riotSearchValues(" Name # 123 ", "EUN1");
         assert.deepEqual(search, { gameName: "Name", tagLine: "123", region: "EUN1" });
         assert.throws(() => riotSearchValues("Name", "EUN1"), /name#tag/);

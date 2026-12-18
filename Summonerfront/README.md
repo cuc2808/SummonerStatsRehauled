@@ -1,5 +1,17 @@
 # React + Vite
 
+## Player statistics (phase 4)
+
+Main Account, public account search results and tracked-account detail links all
+use `AccountPage` with the shared `PlayerStatistics` section. It reads phase 3's
+`GET /api/account/{puuid}/statistics` and displays cards, champion performance and
+win rate by duration. Queue and sample selectors choose Solo/Duo, Flex or ARAM and
+20, 50 or 100 archived games. Season-ranked win rates remain separately labelled.
+
+The overview shows four compact statistics for main/tracked accounts. Search,
+platform filtering and stable statistic sorting operate on loaded results.
+See [phase 4 behavior, architecture and tests](../deployment/phase-4-player-statistics.md).
+
 ## Champion pages
 
 Champion cards link to `/champions/:championId`, for example `/champions/Ahri`.

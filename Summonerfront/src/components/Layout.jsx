@@ -1,4 +1,4 @@
-import { Outlet, useLocation, useNavigate, NavLink } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import Navbar from "./Navbar";
 import BurgerMenu from "./BurgerMenu";
 import ProfileProvider from "./ProfileProvider";

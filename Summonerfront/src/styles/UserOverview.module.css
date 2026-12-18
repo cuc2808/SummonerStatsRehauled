@@ -432,6 +432,7 @@
 
 .trackedAccountsSearchBar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
@@ -636,3 +637,11 @@
     text-align: center;
   }
 }
+
+.mainAccountCard { flex-wrap: wrap; }
+.trackedAccountsSearchBar select { min-width: 0; max-width: 100%; background: var(--surface-dark); color: var(--text); }
+@media (max-width: 520px) {
+  .trackedAccountsSearchBar select[aria-label="Sort tracked accounts"] { grid-column: 1 / -1; width: 100%; }
+}
+
+.MainAccountButton { text-decoration: none; text-align: center; }

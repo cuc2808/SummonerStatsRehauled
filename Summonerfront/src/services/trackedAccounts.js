@@ -1,3 +1,5 @@
+import { accountKey } from "./StatisticsApi.js";
+
 function normalize(value) {
     return String(value ?? "").trim().toLowerCase().replace(/\s*#\s*/g, "#");
 }
@@ -19,4 +21,17 @@ export function filterTrackedAccounts(accounts, query = "", region = "") {
     }).filter(result => result.matches)
         .sort((a, b) => term ? a.score - b.score || a.position - b.position : a.position - b.position)
         .map(result => result.account);
+}
+
+/** Missing samples sort last; ties preserve saved order or the existing search relevance. */
+export function sortTrackedAccounts(accounts, entries, field = "relevance") {
+    if (field === "relevance") return accounts;
+    return accounts.map((account, position) => ({ account, position })).sort((a, b) => {
+        if (field === "name") return a.account.gameName.localeCompare(b.account.gameName, "en", { sensitivity: "base" }) || a.position - b.position;
+        const left = entries[accountKey(a.account)]?.statistics?.statistics?.[field];
+        const right = entries[accountKey(b.account)]?.statistics?.statistics?.[field];
+        const hasLeft = Number.isFinite(left), hasRight = Number.isFinite(right);
+        if (hasLeft !== hasRight) return hasLeft ? -1 : 1;
+        return (hasLeft ? right - left : 0) || a.position - b.position;
+    }).map(result => result.account);
 }

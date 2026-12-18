@@ -1,11 +1,13 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import RegionOptions from "../components/RegionOptions";
 import styles from "../styles/UserOverview.module.css";
 import { ProfileContext, profileIconUrl } from "../components/ProfileContext";
-import { findAccountApi } from "../services/ApiClient";
+import { accountKey } from "../services/StatisticsApi.js";
+import useOverviewAccounts from "../components/useOverviewAccounts";
+import { CompactPlayerStatistics } from "../components/PlayerStatistics";
 import AccountSummary from "../components/AccountSummary";
 import AccountRefreshControl from "../components/AccountRefreshControl";
-import { filterTrackedAccounts } from "../services/trackedAccounts";
+import { filterTrackedAccounts, sortTrackedAccounts } from "../services/trackedAccounts";
 import { Link } from "react-router-dom";
 
 export default function UserOverview() {
@@ -20,7 +22,13 @@ export default function UserOverview() {
   const trackedAccounts = profile?.trackedAccounts || [];
   const [trackedAccountsSearchQuery, setTrackedAccountsSearchQuery] = useState("");
   const [trackedRegion, setTrackedRegion] = useState("");
-  const trackedAccountsSearchResults = filterTrackedAccounts(trackedAccounts, trackedAccountsSearchQuery, trackedRegion);
+  const [trackedSort, setTrackedSort] = useState("relevance");
+  const descriptors = mainAccount ? [{ account: mainAccount, expectedPuuid: profile.mainAccountPuuid }] : [];
+  descriptors.push(...trackedAccounts.map(account => ({ account })));
+  const { entries, updateAccount } = useOverviewAccounts(descriptors, user.username);
+  const trackedAccountsSearchResults = sortTrackedAccounts(
+    filterTrackedAccounts(trackedAccounts, trackedAccountsSearchQuery, trackedRegion), entries, trackedSort
+  );
 
   useLayoutEffect(() => {
     const name = nameRef.current;
@@ -113,6 +121,8 @@ export default function UserOverview() {
             key={JSON.stringify([profile.mainAccountPuuid, mainAccount.gameName, mainAccount.tagLine, mainAccount.region])}
             account={mainAccount}
             puuid={profile.mainAccountPuuid}
+            entry={entries[accountKey(mainAccount)]}
+            onUpdated={details => updateAccount(mainAccount, details)}
           />
         ) : profile?.mainAccountPuuid ? (
           <section className={styles.mainAccountCard}><p role="alert">Your saved main account could not be found.</p></section>
@@ -176,6 +186,14 @@ export default function UserOverview() {
             <option value="">All regions</option>
             <RegionOptions />
           </select>
+          <select aria-label="Sort tracked accounts" value={trackedSort} onChange={event => setTrackedSort(event.target.value)}>
+            <option value="relevance">Saved order / search relevance</option>
+            <option value="name">Player name (A–Z)</option>
+            <option value="gamesPlayed">Games played (highest)</option>
+            <option value="winRate">Win rate (highest)</option>
+            <option value="averageKda">Average KDA (highest)</option>
+            <option value="csPerMinute">CS / min (highest)</option>
+          </select>
           <button type="submit" className={styles.trackedAccountsSearchButton}>
             Search
           </button>
@@ -192,6 +210,8 @@ export default function UserOverview() {
                 <TrackedAccountCard
                   key={JSON.stringify([account.gameName, account.tagLine, account.region])}
                   account={account}
+                  entry={entries[accountKey(account)]}
+                  onUpdated={details => updateAccount(account, details)}
                 />
               ))}
             </ul>
@@ -204,8 +224,8 @@ export default function UserOverview() {
   );
 }
 
-function MainAccountCard({ account, puuid }) {
-  const { details, error, onUpdated } = useAccountDetails(account, puuid);
+function MainAccountCard({ account, puuid, entry = {}, onUpdated }) {
+  const { details, error } = entry;
 
   if (!details && !error) return <section className={styles.mainAccountCard} aria-live="polite">Loading main account...</section>;
 
@@ -214,22 +234,15 @@ function MainAccountCard({ account, puuid }) {
       {details ? <AccountSummary account={account} details={details} /> : <p role="alert">{error}</p>}
       <div className={styles.accountActions}>
         <AccountRefreshControl account={account} expectedPuuid={puuid} onUpdated={onUpdated} />
-        <button
-          className={styles.MainAccountButton}
-          type="button"
-          onClick={() =>
-            (window.location.href = "/main-account")
-          }
-        >
-          View Main
-        </button>
+        <Link className={styles.MainAccountButton} to="/main-account">View Main</Link>
       </div>
+      {details && <CompactPlayerStatistics data={entry.statistics} loading={entry.statisticsLoading} error={entry.statisticsError} onRetry={() => onUpdated(details)} />}
     </section>
   );
 }
 
-function TrackedAccountCard({ account }) {
-  const { details, error, onUpdated } = useAccountDetails(account);
+function TrackedAccountCard({ account, entry = {}, onUpdated }) {
+  const { details, error } = entry;
 
   return (
     <li className={styles.trackedAccountItem}>
@@ -251,39 +264,7 @@ function TrackedAccountCard({ account }) {
           View Account
         </Link>
       </div>
+      {details && <CompactPlayerStatistics data={entry.statistics} loading={entry.statisticsLoading} error={entry.statisticsError} onRetry={() => onUpdated(details)} />}
     </li>
   );
-}
-
-function useAccountDetails(account, puuid) {
-  const [details, setDetails] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const accountLabel = puuid ? "main account" : "tracked account";
-    async function loadAccount() {
-      try {
-        const response = await findAccountApi(account.gameName, account.tagLine, account.region, controller.signal);
-        if (!response.ok) throw new Error(`Could not load ${accountLabel} (HTTP ${response.status}).`);
-        const data = await response.json();
-        if (puuid && (!data.accountIdentity || data.accountIdentity.puuid !== puuid)) {
-          throw new Error("The returned account does not match your main account.");
-        }
-        if (!Array.isArray(data.accountEntries)) throw new Error(`${puuid ? "Main" : "Tracked"} account ranked data is unavailable.`);
-        if (!controller.signal.aborted) setDetails(data);
-      } catch (err) {
-        if (!controller.signal.aborted) setError(err.message);
-      }
-    }
-    loadAccount();
-    return () => controller.abort();
-  }, [account.gameName, account.tagLine, account.region, puuid]);
-
-  function onUpdated(data) {
-    setDetails(data);
-    setError("");
-  }
-
-  return { details, error, onUpdated };
 }

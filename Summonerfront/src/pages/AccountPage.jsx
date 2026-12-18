@@ -5,6 +5,7 @@ import { accountApiError } from "../services/ApiErrors.js";
 import styles from "../styles/AccountPage.module.css";
 import Background from "../components/Background";
 import AccountRefreshControl from "../components/AccountRefreshControl";
+import PlayerStatistics from "../components/PlayerStatistics";
 
 const winrateLabels = [
     ["soloDuoWinrate", "Solo/Duo", "RANKED_SOLO_5x5"],
@@ -206,7 +207,7 @@ function AccountContent({ summonerName, summonerTag, summonerRegion, recentSearc
             </section>
 
             <section className={styles.section} aria-labelledby="statistics-heading">
-                <h2 id="statistics-heading">Win rates</h2>
+                <h2 id="statistics-heading">Ranked season win rates</h2>
                 {availableWinrates.length > 0 ? (
                     <dl className={styles.statistics}>
                         {availableWinrates.map(([key, label]) => (
@@ -218,6 +219,8 @@ function AccountContent({ summonerName, summonerTag, summonerRegion, recentSearc
                     </dl>
                 ) : <p className="MutedText">Win rates are not available.</p>}
             </section>
+
+            <PlayerStatistics key={identity?.puuid} puuid={identity?.puuid} revision={account} />
 
             <section className={styles.section} aria-labelledby="matches-heading">
                 <h2 id="matches-heading">Match history</h2>

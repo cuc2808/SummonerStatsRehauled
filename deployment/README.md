@@ -4,6 +4,8 @@ Fase 2 tilføjer et permanent kamparkiv. Se [installation og test af kamparkivet
 før den pågældende backendversion publiceres; SQL-migreringen skal køres særskilt.
 Fase 3 tilføjer [statistik-endpoints og dokumenterede beregningsregler](phase-3-statistics.md)
 oven på kamparkivet uden yderligere schemaændringer.
+Fase 4 tilføjer [fælles spillerstatistik og tracked-sortering i frontenden](phase-4-player-statistics.md).
+Den kræver backend fra fase 2 og 3 installeret før den nye frontend.
 
 Backend og frontend bygges i hvert sit GitHub-workflow. Pull requests bygger uden
 at publicere. Push til `main` publicerer berørte images på Docker Hub med både

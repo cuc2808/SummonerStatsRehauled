@@ -1,4 +1,4 @@
-import styles from '../styles/Settings.module.css';
+import '../styles/Settings.module.css';
 
 function Settings() {
     return (

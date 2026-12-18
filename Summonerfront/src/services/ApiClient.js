@@ -24,13 +24,9 @@ export async function LoginApi(username, password) {
     return response;
 }
 
-export function findAccountApi(summonerName, summonerTag, summonerRegion, signal) {
-    const params = new URLSearchParams({
-        gameName: summonerName,
-        tagLine: summonerTag,
-        region: summonerRegion
-    });
 
+export function findAccountApi(summonerName, summonerTag, summonerRegion, signal) {
+    const params = new URLSearchParams({ gameName: summonerName, tagLine: summonerTag, region: summonerRegion });
     return fetch(`/api/account/find?${params}`, { signal });
 }
 

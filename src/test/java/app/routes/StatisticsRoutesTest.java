@@ -54,9 +54,11 @@ class StatisticsRoutesTest {
     }
 
     @Test void emptyAndUnknownSamplesHaveExplicitNullsAndCatalog404s() {
-        given().port(app.port()).get("/account/unknown-player/statistics").then().statusCode(200)
+        String emptyJson = given().port(app.port()).get("/account/unknown-player/statistics").then().statusCode(200)
                 .body("statistics.gamesPlayed", equalTo(0)).body("statistics.winRate", nullValue())
-                .body("statistics.averageKda", nullValue()).body("champions", empty());
+                .body("statistics.averageKda", nullValue()).body("champions", empty()).extract().asString();
+        // Frontend treats explicit null as unknown, rather than inventing a zero value.
+        org.junit.jupiter.api.Assertions.assertTrue(emptyJson.contains("\"winRate\":null"), emptyJson);
         given().port(app.port()).get("/champion/Unknown/statistics").then().statusCode(404);
     }
 
