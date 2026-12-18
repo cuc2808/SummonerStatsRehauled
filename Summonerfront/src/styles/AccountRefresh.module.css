@@ -1,0 +1,46 @@
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-dark);
+  color: var(--accent);
+  cursor: pointer;
+  font-size: .8rem;
+}
+
+.button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.message, .error {
+  margin: 0;
+  font-size: .8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  color: var(--text-muted);
+}
+
+.error {
+  color: #f0adad;
+}
+

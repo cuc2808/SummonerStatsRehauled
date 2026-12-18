@@ -4,6 +4,7 @@ import styles from "../styles/UserOverview.module.css";
 import { ProfileContext, profileIconUrl } from "../components/ProfileContext";
 import { findAccountApi } from "../services/ApiClient";
 import AccountSummary from "../components/AccountSummary";
+import AccountRefreshControl from "../components/AccountRefreshControl";
 import { Link } from "react-router-dom";
 
 export default function UserOverview() {
@@ -194,29 +195,31 @@ export default function UserOverview() {
 }
 
 function MainAccountCard({ account, puuid }) {
-  const { details, error } = useAccountDetails(account, puuid);
+  const { details, error, onUpdated } = useAccountDetails(account, puuid);
 
-  if (error) return <section className={styles.mainAccountCard}><p role="alert">{error}</p></section>;
-  if (!details) return <section className={styles.mainAccountCard} aria-live="polite">Loading main account...</section>;
+  if (!details && !error) return <section className={styles.mainAccountCard} aria-live="polite">Loading main account...</section>;
 
   return (
     <section className={styles.mainAccountCard}>
-      <AccountSummary account={account} details={details} />
-      <button
-        className={styles.MainAccountButton}
-        type="button"
-        onClick={() =>
-          (window.location.href = "/main-account")
-        }
-      >
-        View Main
-      </button>
+      {details ? <AccountSummary account={account} details={details} /> : <p role="alert">{error}</p>}
+      <div className={styles.accountActions}>
+        <AccountRefreshControl account={account} expectedPuuid={puuid} onUpdated={onUpdated} />
+        <button
+          className={styles.MainAccountButton}
+          type="button"
+          onClick={() =>
+            (window.location.href = "/main-account")
+          }
+        >
+          View Main
+        </button>
+      </div>
     </section>
   );
 }
 
 function TrackedAccountCard({ account }) {
-  const { details, error } = useAccountDetails(account);
+  const { details, error, onUpdated } = useAccountDetails(account);
 
   return (
     <li className={styles.trackedAccountItem}>
@@ -228,13 +231,16 @@ function TrackedAccountCard({ account }) {
           {error ? <p role="alert">{error}</p> : <p aria-live="polite">Loading account...</p>}
         </div>
       )}
-      <Link
-        className={styles.trackedAccountLink}
-        to={`/account/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/${encodeURIComponent(account.region)}`}
-        aria-label={`View ${account.gameName}#${account.tagLine} (${account.region.toUpperCase()})`}
-      >
-        View Account
-      </Link>
+      <div className={styles.accountActions}>
+        {(details || error) && <AccountRefreshControl account={account} expectedPuuid={details?.accountIdentity?.puuid} onUpdated={onUpdated} />}
+        <Link
+          className={styles.trackedAccountLink}
+          to={`/account/${encodeURIComponent(account.gameName)}/${encodeURIComponent(account.tagLine)}/${encodeURIComponent(account.region)}`}
+          aria-label={`View ${account.gameName}#${account.tagLine} (${account.region.toUpperCase()})`}
+        >
+          View Account
+        </Link>
+      </div>
     </li>
   );
 }
@@ -264,5 +270,10 @@ function useAccountDetails(account, puuid) {
     return () => controller.abort();
   }, [account.gameName, account.tagLine, account.region, puuid]);
 
-  return { details, error };
+  function onUpdated(data) {
+    setDetails(data);
+    setError("");
+  }
+
+  return { details, error, onUpdated };
 }

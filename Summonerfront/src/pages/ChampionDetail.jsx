@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { getChampionDetails, getChampionAbilities, abilityIconUrl } from "../services/ChampionApi";
 import { championText, rankValues, championStats, skinName, championArt } from "../services/championDetails";
 import styles from "../styles/ChampionDetail.module.css";
+import SkinSlider from "../components/SkinSlider";
 
 export default function ChampionDetail() {
     const { championId } = useParams();
@@ -45,7 +46,8 @@ function ChampionLoader({ championId }) {
 export function ChampionProfile({ champion, abilities }) {
     const [selectedAbility, setSelectedAbility] = useState("PASSIVE");
     const [selectedSkin, setSelectedSkin] = useState(0);
-    const skins = Array.isArray(champion.skins) ? champion.skins : [];
+    const skins = (Array.isArray(champion.skins) ? [...champion.skins] : [])
+        .sort((a, b) => Number(a.num !== 0) - Number(b.num !== 0));
     const currentSkin = skins.find(skin => skin.num === selectedSkin) ?? skins[0];
     const currentAbility = abilities.find(ability => ability.slot === selectedAbility) ?? abilities[0];
     const stats = championStats(champion.stats);
@@ -140,19 +142,12 @@ export function ChampionProfile({ champion, abilities }) {
                 <p className={styles.eyebrow}>A DIFFERENT LOOK</p>
                 <h2 id="skins-heading">Skins <span className={styles.count}>{skins.length}</span></h2>
                 {currentSkin ? <>
+                    <SkinSlider skins={skins} selectedSkinId={currentSkin.id} championName={champion.name}
+                                onSelect={skin => setSelectedSkin(skin.num)} />
                     <figure className={styles.skinPreview}>
                         <img src={championArt(champion.id, currentSkin.num)} alt={`${skinName(currentSkin, champion.name)} splash art`} loading="lazy" />
                         <figcaption>{skinName(currentSkin, champion.name)}</figcaption>
                     </figure>
-                    <div className={styles.skinGrid} aria-label="Choose a skin">
-                        {skins.map(skin => (
-                            <button key={skin.id} type="button" aria-pressed={currentSkin.id === skin.id}
-                                    onClick={() => setSelectedSkin(skin.num)}>
-                                <img src={championArt(champion.id, skin.num, "loading")} alt="" loading="lazy" />
-                                <span>{skinName(skin, champion.name)}</span>
-                            </button>
-                        ))}
-                    </div>
                 </> : <p className={styles.muted}>No skins available.</p>}
             </section>
         </div>

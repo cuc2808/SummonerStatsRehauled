@@ -6,12 +6,20 @@ Champion cards link to `/champions/:championId`, for example `/champions/Ahri`.
 The public profile combines stored champion details and abilities from
 `GET /api/champion/{id}` and `GET /api/champion/{id}/abilities`.
 It shows the champion's roles, ratings, abilities with rank values, base stats,
-lore, gameplay tips, and a selectable skin gallery. Descriptions are rendered as
+lore, gameplay tips, and a skin slider with previous/next controls. Descriptions are rendered as
 text, with catalog formatting and entities converted to readable text.
 
 Both endpoints use database data. A page refresh or direct link works through
 the existing SPA fallback. Missing champions show an error with a link back to
 the list; interrupted requests are cancelled when navigating away.
+
+## Account refresh and branding
+
+Account pages and the main/tracked account cards provide a Refresh data button.
+It posts the account's game name, tagline and region to `/api/account/update` and
+replaces the displayed data on success. Requests are disabled while updating;
+existing data remains visible on failure, including Riot rate-limit wait messages.
+The favicon uses the shield from the existing SummonerStats logo.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

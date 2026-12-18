@@ -168,6 +168,20 @@
 }
 
 @media (max-width: 700px) {
+  .page header {
+    max-width: 100%;
+  }
+
+  .card {
+    width: auto;
+    flex: 1 1 220px;
+  }
+
+  .statistic {
+    width: auto;
+    flex: 1 1 140px;
+  }
+
   .profile {
     flex-wrap: wrap;
     gap: 0.75rem;

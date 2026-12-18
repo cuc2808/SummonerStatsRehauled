@@ -319,55 +319,13 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
+  object-fit: contain;
+  max-height: 60svh;
 }
 
 .skinPreview figcaption {
   padding: 1rem 1.25rem;
   color: var(--accent);
-}
-
-.skinGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
-  gap: .75rem;
-}
-
-.skinGrid button {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--surface-dark);
-  color: var(--text-muted);
-  text-align: left;
-  cursor: pointer;
-}
-
-.skinGrid button[aria-pressed="true"], .skinGrid button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.skinGrid img {
-  flex-shrink: 0;
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: top;
-}
-
-.skinGrid span {
-  flex: 1;
-  display: block;
-  padding: .65rem;
-  font-size: .8rem;
-  line-height: 1.5;
 }
 
 .retry {

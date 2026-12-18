@@ -42,7 +42,9 @@ test("champion pages show the stored story, kit, stats, tips and original skin",
         assert.match(html, /href="\/champions"/);
         assert.match(html, /alt="Original Ahri splash art"/);
         assert.match(html, /Ahri_0\.jpg/);
-        assert.equal((html.match(/aria-pressed="false"/g) || []).length, 5);
+        assert.equal((html.match(/aria-pressed="false"/g) || []).length, 4);
+        assert.match(html, /type="range"/);
+        assert.match(html, /aria-valuetext="1 of 2: Original Ahri"/);
         const active = renderToStaticMarkup(React.createElement(AbilityDetails, {
             ability: { ...abilities[1], cost: [0, 0, 0], cooldown: [7, 6, 5], range: [900] }, resource: "Mana",
         }));

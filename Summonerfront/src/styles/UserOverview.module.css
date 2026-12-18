@@ -296,6 +296,21 @@
   color: var(--text);
 }
 
+.accountActions {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  min-width: 0;
+  max-width: 14rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.accountActions .trackedAccountLink {
+  margin-left: 0;
+  text-align: center;
+}
+
 .missingMainCard {
   border: 2px dashed var(--surface-light);
 }
@@ -550,6 +565,15 @@
     gap: 0.75rem;
     min-height: 0;
     padding: 0.75rem;
+  }
+
+  .mainAccountCard .accountActions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    max-width: 100%;
+    margin-left: 0;
   }
 
   .mainAccountIcon {

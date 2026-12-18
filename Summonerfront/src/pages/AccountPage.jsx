@@ -4,6 +4,7 @@ import { findAccountApi } from "../services/ApiClient";
 import { accountApiError } from "../services/ApiErrors.js";
 import styles from "../styles/AccountPage.module.css";
 import Background from "../components/Background";
+import AccountRefreshControl from "../components/AccountRefreshControl";
 
 const winrateLabels = [
     ["soloDuoWinrate", "Solo/Duo", "RANKED_SOLO_5x5"],
@@ -168,6 +169,11 @@ function AccountContent({ summonerName, summonerTag, summonerRegion, recentSearc
                         Region: {identity?.region ?? "Not available"} · Level: {accountState?.summonerLevel ?? "Not available"}
                     </p>
                     <p className="MutedText">Profile updated: {formatDate(accountState?.revisionDate)}</p>
+                    <AccountRefreshControl
+                        account={{ gameName: summonerName, tagLine: summonerTag, region: summonerRegion }}
+                        expectedPuuid={expectedPuuid || identity?.puuid}
+                        onUpdated={setAccount}
+                    />
                 </div>
             </header>
 
