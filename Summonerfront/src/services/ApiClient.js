@@ -1,29 +1,19 @@
 import { accountApiError } from "./ApiErrors.js";
 
-export async function RegisterApi(username, password) {
-    const response = await fetch("/api/auth/register", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "text/plain"
-                },
-                body: JSON.stringify({ username, password })
-            });
+async function authenticate(path, username, password) {
+    const response = await fetch(`/api/auth/${path}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+    });
+    if (response.ok && response.status !== 226) {
+        const user = await response.clone().json();
+        if (!user.token || !user.username) throw new Error("Login response is incomplete. Please try logging in.");
+        localStorage.setItem("user", JSON.stringify(user));
+    }
     return response;
 }
-
-export async function LoginApi(username, password) {
-    const response = await fetch("/api/auth/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "text/plain"
-                },
-                body: JSON.stringify({ username, password })
-            });
-        const userdata = await response.json();
-        localStorage.setItem("user", JSON.stringify(userdata));
-    return response;
-}
-
+export function RegisterApi(username, password) { return authenticate("register", username, password); }
+export function LoginApi(username, password) { return authenticate("login", username, password); }
 
 export function findAccountApi(summonerName, summonerTag, summonerRegion, signal) {
     const params = new URLSearchParams({ gameName: summonerName, tagLine: summonerTag, region: summonerRegion });

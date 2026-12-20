@@ -90,6 +90,30 @@ class SecurityRoutesTest {
     }
 
     @Test
+    void registrationRestoresSessionAndAdminListingIsProtectedAndSanitized() {
+        var registered = given().contentType(ContentType.JSON).body("{\"username\":\"session-test\",\"password\":\"test-password\"}")
+                .post("/auth/register").then().statusCode(200).extract().response();
+        String token = registered.jsonPath().getString("token");
+        String cookie = registered.getHeader("Set-Cookie").split(";", 2)[0].split("=", 2)[1];
+        org.junit.jupiter.api.Assertions.assertTrue(registered.getHeader("Set-Cookie").contains("HttpOnly; SameSite=Strict"));
+        given().cookie("summonerstats_session", cookie).post("/auth/refresh").then().statusCode(200).body("username", equalTo("session-test"));
+        given().post("/auth/refresh").then().statusCode(401);
+        given().header("Authorization", "Bearer " + cookie).get("/protected/user_demo").then().statusCode(401);
+        given().get("/admin/users").then().statusCode(401);
+        given().header("Authorization", "Bearer " + token).get("/admin/users").then().statusCode(403);
+        new UserDAO().createRole("ADMIN");
+        new UserDAO().addUserRole("session-test", "ADMIN");
+        String admin = given().contentType(ContentType.JSON).body("{\"username\":\"session-test\",\"password\":\"test-password\"}")
+                .post("/auth/login").then().statusCode(200).extract().path("token");
+        var result = given().header("Authorization", "Bearer " + admin).queryParam("limit", 1).get("/admin/users")
+                .then().statusCode(200).body("users.size()", equalTo(1)).extract().asString();
+        org.junit.jupiter.api.Assertions.assertFalse(result.contains("password"));
+        org.junit.jupiter.api.Assertions.assertFalse(result.contains("trackedAccounts"));
+        given().header("Authorization", "Bearer " + admin).queryParam("limit", 101).get("/admin/users").then().statusCode(400);
+        given().post("/auth/logout").then().statusCode(204).header("Set-Cookie", containsString("Max-Age=0"));
+    }
+
+    @Test
     void browserProfileSavesReturnSuccessWithTheUpdatedData() {
         try (var em = testEmf.createEntityManager()) {
             em.getTransaction().begin();

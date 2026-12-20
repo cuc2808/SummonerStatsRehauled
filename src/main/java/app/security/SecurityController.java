@@ -79,6 +79,38 @@ public class SecurityController implements ISecurityController {
         ctx.status(HttpStatus.OK).json(verifyToken(getToken(ctx)));
     }
 
+    public void refresh(Context ctx) {
+        String cookie = ctx.cookie("summonerstats_session");
+        if (cookie == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Please log in.");
+        try {
+            UserDTO session = tokenSecurity.verifyToken(cookie, secretKey, issuer + "/session");
+            User user = userDAO.findForSession(session.getUsername());
+            if (user == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Please log in.");
+            respondWithToken(ctx, user);
+        } catch (TokenVerificationException e) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Your session has expired. Please log in.");
+        }
+    }
+
+    public void logout(Context ctx) {
+        ctx.header("Set-Cookie", sessionCookie("", 0));
+        ctx.status(HttpStatus.NO_CONTENT);
+    }
+
+    private String sessionCookie(String value, int age) {
+        return "summonerstats_session=" + value + "; Path=/api/auth; HttpOnly; SameSite=Strict; Max-Age=" + age
+                + ("true".equalsIgnoreCase(System.getenv("DEPLOYED")) ? "; Secure" : "");
+    }
+
+    public void listUsers(Context ctx) {
+        int offset = ctx.queryParamAsClass("offset", Integer.class).getOrDefault(0);
+        int limit = ctx.queryParamAsClass("limit", Integer.class).getOrDefault(25);
+        if (offset < 0 || offset > 100000 || limit < 1 || limit > 100)
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid user pagination.");
+        ctx.header("Cache-Control", "no-store");
+        ctx.json(userDAO.listUsers(offset, limit));
+    }
+
     private boolean isOpenEndpoint(Context ctx) {
         return ctx.method().toString().equals("OPTIONS")
                 || ctx.routeRoles().isEmpty()
@@ -120,7 +152,10 @@ public class SecurityController implements ISecurityController {
         UserDTO userDTO = new UserDTO(user.getUsername(), user.getRolesAsStrings());
         try {
             String token = tokenSecurity.createToken(userDTO, issuer, expireTimeInMillis, secretKey);
-            ctx.status(HttpStatus.OK).json(Map.of("token", token, "username", user.getUsername()));
+            String session = tokenSecurity.createToken(userDTO, issuer + "/session", 14 * 24 * 60 * 60 * 1000, secretKey);
+            ctx.header("Set-Cookie", sessionCookie(session, 14 * 24 * 60 * 60));
+            ctx.header("Cache-Control", "no-store");
+            ctx.status(HttpStatus.OK).json(Map.of("token", token, "username", user.getUsername(), "roles", user.getRolesAsStrings()));
         } catch (TokenCreationException e) {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not create token.");
         }

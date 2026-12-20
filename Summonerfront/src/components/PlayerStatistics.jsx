@@ -13,6 +13,7 @@ export function PlayerStatisticsView({ data }) {
         {sample.truncated && <p className={styles.note}>Showing the latest {sample.filters.limit} qualifying games in our archive.</p>}
         {sample.lowSample && statistics.gamesPlayed > 0 && <p className={styles.sampleWarning}>Small sample: fewer than 20 games. Results may change considerably.</p>}
         {statistics.gamesPlayed === 0 && <p>No qualifying matches in our archive for this selection. Refresh account data to check for recent matches.</p>}
+        <p>{statistics.wins} wins · {statistics.losses} losses{statistics.gamesPlayed > statistics.wins + statistics.losses ? ` · ${statistics.gamesPlayed - statistics.wins - statistics.losses} results unavailable` : ""}</p>
         <StatisticsCards statistics={statistics} />
         {statistics.gamesPlayed > 0 && <div className={styles.breakdown}>
             <ChampionPerformanceTable champions={data.champions} />
@@ -44,7 +45,7 @@ export default function PlayerStatistics({ puuid, revision }) {
         <div className={styles.heading}><div><p className="GoldText">MATCH PERFORMANCE</p><h2>Recent match statistics</h2></div>
             <div className={styles.filters}>
                 <label>Queue<select value={queueId} onChange={event => setQueueId(Number(event.target.value))}>
-                    <option value={420}>Ranked Solo/Duo</option><option value={440}>Ranked Flex</option><option value={450}>ARAM</option>
+                    <option value={420}>Ranked Solo/Duo</option><option value={440}>Ranked Flex</option><option value={450}>ARAM</option><option value={710}>Ranked 5s</option><option value={400}>Normal Draft</option><option value={490}>Quickplay</option><option value={480}>Swiftplay</option>
                 </select></label>
                 <label>Recent games<select value={limit} onChange={event => setLimit(Number(event.target.value))}>
                     {[20, 50, 100].map(value => <option key={value} value={value}>{value} games</option>)}

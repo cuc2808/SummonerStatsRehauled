@@ -39,7 +39,7 @@ export default function ArchiveFilters({ onApply, player = false, history = fals
         <summary>Filter archived matches</summary>
         <form className={styles.filters} onSubmit={apply}>
             {history && <label>Queue<select {...field("queueId")}><option value="">All queues</option>
-                <option value="420">Ranked Solo/Duo</option><option value="440">Ranked Flex</option><option value="450">ARAM</option>
+                <option value="420">Ranked Solo/Duo</option><option value="440">Ranked Flex</option><option value="450">ARAM</option><option value="710">Ranked 5s</option><option value="400">Normal Draft</option>
             </select></label>}
             <label>Position<select {...field("role")}><option value="">All positions</option>
                 <option value="TOP">Top</option><option value="JUNGLE">Jungle</option><option value="MIDDLE">Middle</option>

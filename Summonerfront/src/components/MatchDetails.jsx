@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { formatStatistic as value } from "../services/StatisticsApi.js";
 import { matchMode, matchDate, matchDuration, teamName } from "../services/MatchApi.js";
 import MatchTimeline from "./MatchTimeline";
+import MatchRole from "./MatchRole";
 import MatchEquipment from "./MatchEquipment";
 import styles from "../styles/MatchHistory.module.css";
 
@@ -37,7 +38,7 @@ function Scoreboard({ match, puuid, assets }) {
                 <thead><tr>{["Player / champion", "Level / role", "K / D / A", "KDA", "CS / min", "Gold / min", "Damage / min", "Damage taken", "KP", "Vision / wards", "Equipment"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
                 <tbody>{match.participants.filter(p => p.teamId === team.teamId).map(p => <tr key={p.puuid} className={p.puuid === puuid ? styles.focusedPlayer : undefined}>
                     <th scope="row"><PlayerName player={p} region={match.region} />{p.puuid === puuid && <span className={styles.you}>Viewed player</span>}<Champion player={p} assets={assets} /></th>
-                    <td>{value(p.championLevel, "", 0)}<small>{p.role || "Unknown role"}</small></td>
+                    <td>{value(p.championLevel, "", 0)}<small><MatchRole role={p.role} /></small></td>
                     <td>{value(p.kills, "", 0)} / {value(p.deaths, "", 0)} / {value(p.assists, "", 0)}</td><td>{value(p.kda)}</td>
                     <td>{value(p.cs, "", 0)}<small>{value(p.csPerMinute)} / min</small></td>
                     <td>{value(p.gold, "", 0)}<small>{value(p.goldPerMinute, "", 0)} / min</small></td>

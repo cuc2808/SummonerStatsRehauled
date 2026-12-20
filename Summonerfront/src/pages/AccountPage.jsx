@@ -11,7 +11,7 @@ import MatchHistory from "../components/MatchHistory";
 const winrateLabels = [
     ["soloDuoWinrate", "Solo/Duo", "RANKED_SOLO_5x5"],
     ["flexWinrate", "Flex", "RANKED_FLEX_SR"],
-    ["ranked5Winrate", "Ranked 5v5", "RANKED_5x5"],
+    ["ranked5Winrate", "Ranked 5s", "RANKED_PREMADE_5x5"],
     ["normalWinrate", "Normal", "NORMAL"],
     ["overallWinrate", "Overall", null],
 ];
@@ -179,7 +179,7 @@ function AccountContent({ summonerName, summonerTag, summonerRegion, recentSearc
                     <div className={styles.rankGrid}>
                         {entries.map((entry, index) => (
                             <article className={styles.card} key={entry.id ?? `${entry.queueType}-${index}`}>
-                                <h3>{entry.queueType?.replaceAll("_", " ") ?? "Queue unavailable"}</h3>
+                                <h3>{{ RANKED_PREMADE_5x5: "Ranked 5s", RANKED_FLEX_SR: "Ranked Flex", RANKED_SOLO_5x5: "Ranked Solo/Duo" }[entry.queueType] || entry.queueType?.replaceAll("_", " ") || "Queue unavailable"}</h3>
                                 <p className={styles.rank}>
                                     {entry.tier ?? "Unranked"} {entry.rank ?? ""}
                                 </p>

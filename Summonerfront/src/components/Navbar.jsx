@@ -6,6 +6,7 @@ import styles from "../styles/Navbar.module.css";
 import { ProfileContext, profileIconUrl } from "./ProfileContext";
 
 function Navbar() {
+    const { user } = useContext(ProfileContext);
 
         return (
         <header className={styles.navbar}>
@@ -20,7 +21,7 @@ function Navbar() {
                 <NavLink to="/community">Community</NavLink>
             </nav>
             <div className={styles.navAccount}>
-                {localStorage.getItem("user") ? (
+                {user?.token ? (
                     <ProfileDropdown />
                 ) : (
                     <NavLink className={styles.loginLink} to="/login">Login</NavLink>
@@ -75,7 +76,9 @@ function ProfileDropdown() {
                 <ul className={styles.dropdownMenu}>
                     <li><NavLink to="/profile">Profile</NavLink></li>
                     <li><NavLink to="/settings">Settings</NavLink></li>
-                    <li><button type="button" onClick={() => {
+                    {user?.roles?.some(role => role.toUpperCase() === "ADMIN") && <li><NavLink to="/admin">Administration</NavLink></li>}
+                    <li><button type="button" onClick={async () => {
+                        await fetch("/api/auth/logout", { method: "POST" });
                         localStorage.removeItem("user");
                         window.location.href = "/";
                     }}>Logout</button></li>

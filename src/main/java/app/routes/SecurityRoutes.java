@@ -21,6 +21,8 @@ public class SecurityRoutes {
             path("/auth", ()->{
                 get("/test", ctx->ctx.json(jsonMapper.createObjectNode().put("msg",  "Hello from Open")),Role.ANYONE);
                 post("/login", securityController::login, Role.ANYONE);
+                post("/refresh", securityController::refresh, Role.ANYONE);
+                post("/logout", securityController::logout, Role.ANYONE);
                 post("/register", securityController::register, Role.ANYONE);
                 get("/verify", securityController::verify, Role.ANYONE);
             });
@@ -28,6 +30,7 @@ public class SecurityRoutes {
     }
     public EndpointGroup getSecuredRoutes(){
         return ()->{
+            get("/admin/users", securityController::listUsers, Role.ADMIN);
             path("/protected", ()->{
                 get("/user_demo",(ctx)->ctx.json(jsonMapper.createObjectNode().put("msg",  "Hello from USER Protected")),Role.USER);
                 get("/admin_demo",(ctx)->ctx.json(jsonMapper.createObjectNode().put("msg",  "Hello from ADMIN Protected")),Role.ADMIN);

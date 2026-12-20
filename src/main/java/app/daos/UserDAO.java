@@ -14,6 +14,27 @@ public class UserDAO implements IUserDAO {
     //Instances
         EntityManager em = HibernateConfig.getEntityManagerFactory().createEntityManager();
 
+    public record AdminUser(long id, String username, String displayName, java.util.Set<String> roles) {}
+    public record UserPage(java.util.List<AdminUser> users, long total, int offset, int limit) {}
+    public UserPage listUsers(int offset, int limit) {
+        try (EntityManager manager = HibernateConfig.getEntityManagerFactory().createEntityManager()) {
+            var users = manager.createQuery("SELECT u FROM User u ORDER BY u.id", User.class)
+                    .setFirstResult(offset).setMaxResults(limit).getResultList().stream()
+                    .map(u -> new AdminUser(u.getId(), u.getUsername(), u.getDisplayName(), u.getRolesAsStrings())).toList();
+            long total = manager.createQuery("SELECT count(u) FROM User u", Long.class).getSingleResult();
+            return new UserPage(users, total, offset, limit);
+        }
+    }
+
+    public User findForSession(String username) {
+        try (EntityManager manager = HibernateConfig.getEntityManagerFactory().createEntityManager()) {
+            var user = manager.createQuery("SELECT u FROM User u WHERE u.username = :name", User.class)
+                    .setParameter("name", username).getResultStream().findFirst().orElse(null);
+            if (user != null) Hibernate.initialize(user.getRoles());
+            return user;
+        }
+    }
+
     public AccountPreviewDTO getAccountPreview(String puuid) {
         return em.createQuery("""
         SELECT new app.dtos.AccountPreviewDTO(

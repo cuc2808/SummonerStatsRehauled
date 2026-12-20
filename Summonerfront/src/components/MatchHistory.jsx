@@ -4,6 +4,7 @@ import { getMatchAssets } from "../services/MatchAssets.js";
 import { formatStatistic as value } from "../services/StatisticsApi.js";
 import ArchiveFilters from "./ArchiveFilters";
 import MatchDetails from "./MatchDetails";
+import MatchRole from "./MatchRole";
 import MatchEquipment from "./MatchEquipment";
 import styles from "../styles/MatchHistory.module.css";
 
@@ -26,7 +27,7 @@ function MatchCard({ match, puuid, open, onToggle, state, retry, timelineLoader 
         <button type="button" className={styles.header} aria-expanded={open} aria-controls={`${id}-details`} onClick={onToggle}>
             <span className={styles.identity}>
                 {p.championId && assets?.version && <img className={styles.largeIcon} src={`https://ddragon.leagueoflegends.com/cdn/${assets.version}/img/champion/${encodeURIComponent(p.championId)}.png`} alt="" loading="lazy" />}
-                <span><strong>{p.championName || "Champion unavailable"}</strong><span className={p.win === true ? styles.victory : styles.defeat}>{result}</span><small>{matchMode(metadata)} · {matchDuration(metadata.gameDuration)}</small></span>
+                <span><strong>{p.championName || "Champion unavailable"}</strong><span className={p.win === true ? styles.victory : styles.defeat}>{result}</span><small><MatchRole role={p.role} /></small><small>{matchMode(metadata)} · {matchDuration(metadata.gameDuration)}</small></span>
             </span>
             <span className={styles.kda}><strong>{value(p.kills, "", 0)} / {value(p.deaths, "", 0)} / {value(p.assists, "", 0)}</strong><small>{value(p.kda)} KDA · {value(p.cs, "", 0)} CS · {value(p.csPerMinute)} / min</small><small>{matchDate(metadata.gameCreation)}</small></span>
             <MatchEquipment player={p} assets={assets} compact />

@@ -16,9 +16,12 @@ function Register() {
       "linear-gradient(to right, transparent, black 20%, black 80%, transparent), linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
   };
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (busy) return;
+    setError("");
     const form = event.target;
     const username = form[0].value;
     const password = form[1].value;
@@ -29,6 +32,7 @@ function Register() {
       return;
     }
 
+    setBusy(true);
     try {
       const response = await RegisterApi(username, password);
 
@@ -40,10 +44,10 @@ function Register() {
         throw new Error("Username already exists");
       }
 
-      window.location.href = "/login";
+      window.location.href = "/";
     } catch (error) {
       setError(error.message);
-    }
+    } finally { setBusy(false); }
   }
 
   return (
@@ -60,13 +64,13 @@ function Register() {
           <form className={styles.registerForm} onSubmit={handleSubmit}>
             <div className={styles.inputGroup}>
               <h3>Username</h3>
-              <input type="text" placeholder="Enter your username" />
+              <input type="text" required autoComplete="username" aria-label="Username" placeholder="Enter your username" />
             </div>
             <div className={styles.inputGroup}>
               <h3>Password</h3>
-              <input type="password" placeholder="Enter your password" />
-              <input type="password" placeholder="Confirm your password" />
-              <button>Register</button>
+              <input type="password" required autoComplete="new-password" aria-label="Password" placeholder="Enter your password" />
+              <input type="password" required autoComplete="new-password" aria-label="Confirm password" placeholder="Confirm your password" />
+              <button disabled={busy}>{busy ? "Creating account..." : "Register"}</button>
             </div>
             {error && <p className={styles.error}>{error}</p>}
             <a href="/login">Already have an account? Login here.</a>

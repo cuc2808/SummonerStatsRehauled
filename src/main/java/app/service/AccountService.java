@@ -32,6 +32,7 @@ public class AccountService {
                 case "RANKED_FLEX_SR":
                     flexWinrate = winrate;
                     break;
+                case "RANKED_PREMADE_5x5":
                 case "RANKED_5x5":
                     ranked5Winrate = winrate;
                     break;

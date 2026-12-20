@@ -1,10 +1,2 @@
-function Leaderboards() {
-    return (
-        <div className="leaderboards-page">
-            <h1>Leaderboards</h1>
-            <p>This is the Leaderboards page.</p>
-        </div>
-    );
-}
-
-export default Leaderboards;
+import ComingSoon from "../components/ComingSoon";
+export default function Leaderboards() { return <ComingSoon title="Leaderboards" description="Compare ranked players and follow their progress." />; }

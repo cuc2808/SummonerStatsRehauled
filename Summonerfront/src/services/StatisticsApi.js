@@ -48,7 +48,7 @@ export async function getPlayerStatistics(puuid, filters = DEFAULT_STATISTICS_FI
     let data;
     try { data = await response.json(); }
     catch { throw new Error("Match statistics returned an invalid response."); }
-    if (data?.puuid !== puuid || data.sample?.scope !== "LOCAL_ARCHIVE"
+    if (data?.puuid !== puuid || data?.sample?.scope !== "LOCAL_ARCHIVE"
         || !matchingArchiveFilters(data.sample.filters, filters)
         || !validData(data)) {
         throw new Error("Match statistics are missing or do not match this account and sample.");

@@ -1,10 +1,2 @@
-function Community() {
-    return (
-        <div className="community-page">
-            <h1>Community</h1>
-            <p>This is the Community page.</p>
-        </div>
-    );
-}
-
-export default Community;
+import ComingSoon from "../components/ComingSoon";
+export default function Community() { return <ComingSoon title="Community" description="A place to discover players and share your League experience." />; }

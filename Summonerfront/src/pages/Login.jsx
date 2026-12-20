@@ -6,21 +6,24 @@ import Background from "../components/Background";
 function Login() {
   const defaultBackground = "Akali_92";
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (busy) return;
+    setError("");
     const form = event.target;
     const username = form[0].value;
     const password = form[1].value;
 
-    const response = await LoginApi(username, password);
+    setBusy(true);
+    try {
+      const response = await LoginApi(username, password);
+      if (!response.ok) throw new Error("Invalid username or password");
+      window.location.href = "/";
+    } catch (failure) { setError(failure.message); }
+    finally { setBusy(false); }
 
-    if (!response.ok) {
-      setError("Invalid username or password");
-      return;
-    }
-
-    window.location.href = "/";
   }
 
   return (
@@ -43,12 +46,12 @@ function Login() {
             <div className="login-page">
               <div className={styles.inputGroup}>
                 <h3>Username</h3>
-                <input type="text" placeholder="Enter your username" />
+                <input type="text" required autoComplete="username" aria-label="Username" placeholder="Enter your username" />
               </div>
               <div className={styles.inputGroup}>
                 <h3>Password</h3>
-                <input type="password" placeholder="Enter your password" />
-                <button>Login</button>
+                <input type="password" required autoComplete="current-password" aria-label="Password" placeholder="Enter your password" />
+                <button disabled={busy}>{busy ? "Logging in..." : "Login"}</button>
               </div>
               {error && <p className={styles.error}>{error}</p>}
               <a href="/register">Don't have an account? Register here.</a>

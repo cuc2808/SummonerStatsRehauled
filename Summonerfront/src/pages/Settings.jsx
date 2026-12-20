@@ -1,12 +1,2 @@
-import '../styles/Settings.module.css';
-
-function Settings() {
-    return (
-        <div className="settings-page">
-            <h1>Settings</h1>
-            <p>This is the Settings page.</p>
-        </div>
-    );
-}
-
-export default Settings;
+import ComingSoon from "../components/ComingSoon";
+export default function Settings() { return <ComingSoon title="Settings" description="More account and display preferences are on the way. Your profile can already be edited from the Profile menu." />; }

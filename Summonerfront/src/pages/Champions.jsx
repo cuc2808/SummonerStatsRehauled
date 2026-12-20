@@ -5,6 +5,7 @@ import { getChampionAbilities, abilityIconUrl, DATA_DRAGON_VERSION } from "../se
 import styles from "../styles/Champion.module.css";
 
 function Champions() {
+    const [search, setSearch] = useState("");
     const [champions, setChampions] = useState(null);
     const [error, setError] = useState("");
 
@@ -25,10 +26,15 @@ function Champions() {
     }, []);
 
     return (
+        <section>
+            <h1>Champions</h1>
+            <label>Search champions <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Name or title" /></label>
+            {champions && <p role="status">{champions.filter(champion => `${champion.name} ${champion.title}`.toLowerCase().includes(search.trim().toLowerCase())).length} champions found</p>}
         <div className={styles.champContainer}>
+            {!champions && !error && <p role="status">Loading champions...</p>}
             {error && <p role="alert">{error}</p>}
-            {champions?.map(champion => <ChampionCard key={champion.id} champion={champion} />)}
-        </div>
+            {champions?.filter(champion => `${champion.name} ${champion.title}`.toLowerCase().includes(search.trim().toLowerCase())).map(champion => <ChampionCard key={champion.id} champion={champion} />)}
+        </div></section>
     );
 }
 
