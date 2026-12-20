@@ -102,7 +102,33 @@ public class SecurityController implements ISecurityController {
                 + ("true".equalsIgnoreCase(System.getenv("DEPLOYED")) ? "; Secure" : "");
     }
 
+    private User currentAdmin(Context ctx) {
+        UserDTO claimed = ctx.attribute("user");
+        User current = claimed == null ? null : userDAO.findForSession(claimed.getUsername());
+        if (current == null || current.getRolesAsStrings().stream().noneMatch(role -> role.equalsIgnoreCase("ADMIN")))
+            throw new ApiException(HttpStatus.FORBIDDEN, "Administrator access is required.");
+        ctx.header("Cache-Control", "no-store");
+        return current;
+    }
+
+    public void adminSession(Context ctx) {
+        User current = currentAdmin(ctx);
+        ctx.json(Map.of("username", current.getUsername(), "roles", current.getRolesAsStrings()));
+    }
+
+    public record DeleteUserRequest(String username) {}
+    public void deleteUser(Context ctx) {
+        User current = currentAdmin(ctx);
+        long id = ctx.pathParamAsClass("id", Long.class).get();
+        if (id <= 0) throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid user ID.");
+        DeleteUserRequest request = ctx.bodyAsClass(DeleteUserRequest.class);
+        if (request == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Username confirmation is required.");
+        userDAO.deleteUser(current.getUsername(), id, request.username());
+        ctx.status(HttpStatus.NO_CONTENT);
+    }
+
     public void listUsers(Context ctx) {
+        currentAdmin(ctx);
         int offset = ctx.queryParamAsClass("offset", Integer.class).getOrDefault(0);
         int limit = ctx.queryParamAsClass("limit", Integer.class).getOrDefault(25);
         if (offset < 0 || offset > 100000 || limit < 1 || limit > 100)

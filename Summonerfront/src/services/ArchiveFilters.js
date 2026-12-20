@@ -19,6 +19,12 @@ export function matchingArchiveFilters(actual, requested) {
     });
 }
 export function filterDates(from, through) {
+    for (const date of [from, through]) {
+        if (!date) continue;
+        const parsed = Date.parse(date + "T00:00:00Z");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== date)
+            throw new Error("Enter a valid date in YYYY-MM-DD format.");
+    }
     const start = from ? Date.parse(from + "T00:00:00Z") : null;
     const end = through ? Date.parse(through + "T00:00:00Z") + 86400000 : null;
     if ((start !== null && !Number.isFinite(start)) || (end !== null && !Number.isFinite(end)) || (start !== null && end !== null && start >= end))

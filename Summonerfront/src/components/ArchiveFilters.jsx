@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import RegionOptions from "./RegionOptions";
 import { getChampions } from "../services/ApiClient.js";
 import { filterDates } from "../services/ArchiveFilters.js";
 import styles from "../styles/PlayerStatistics.module.css";
@@ -45,14 +44,13 @@ export default function ArchiveFilters({ onApply, player = false, history = fals
                 <option value="TOP">Top</option><option value="JUNGLE">Jungle</option><option value="MIDDLE">Middle</option>
                 <option value="BOTTOM">Bottom</option><option value="UTILITY">Support</option>
             </select></label>
-            <label>Match region<select {...field("region")}><option value="">All regions</option><RegionOptions /></select></label>
             <label>Patch<input {...field("patch")} placeholder="16.24" pattern="[0-9]{1,3}[.][0-9]{1,3}" maxLength={7} /></label>
             <label>Game mode<input {...field("gameMode")} placeholder="CLASSIC" pattern="[A-Za-z0-9_]{1,40}" maxLength={40} /></label>
             {player && <label>Champion{champions.length ? <select {...field("champion")}><option value="">All champions</option>
                 {[...champions].sort((a, b) => a.name.localeCompare(b.name)).map(champion => <option key={champion.id} value={champion.id}>{champion.name}</option>)}
             </select> : <input {...field("champion")} placeholder="Catalog ID, e.g. Ahri" pattern="[A-Za-z0-9]{1,60}" maxLength={60} />}</label>}
-            <label>From date (UTC)<input type="date" {...field("fromDate")} /></label>
-            <label>Through date (UTC)<input type="date" {...field("throughDate")} /></label>
+            <label>From date (UTC)<input type="text" placeholder="YYYY-MM-DD" aria-label="From date (UTC), YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" maxLength={10} {...field("fromDate")} /></label>
+            <label>Through date (UTC)<input type="text" placeholder="YYYY-MM-DD" aria-label="Through date (UTC), YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" maxLength={10} {...field("throughDate")} /></label>
             <button type="submit" className={styles.retry}>Apply filters</button>
             <button type="button" className={styles.retry} onClick={() => { setDraft({}); setError(""); onApply({}); }}>Clear filters</button>
         </form>

@@ -1,0 +1,23 @@
+.page { width: 100%; max-width: 1150px; margin: 0 auto; min-width: 0; }
+.heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.heading h1 { margin: .25rem 0; }
+.heading p { color: var(--text-muted); }
+.panel { background: var(--surface-dark); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+.scroll { overflow-x: auto; }
+.table { border-collapse: collapse; width: 100%; text-align: left; }
+.table caption { text-align: left; color: var(--text-muted); padding: .5rem .75rem 1rem; }
+.table th, .table td { border-bottom: 1px solid var(--border); padding: 1rem .75rem; overflow-wrap: anywhere; }
+.table thead { color: var(--accent); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+.table tbody tr:hover { background: var(--surface); }
+.badge { display: inline-block; padding: .25rem .5rem; border: 1px solid var(--border); border-radius: 20px; font-size: .75rem; margin: .15rem; color: var(--accent); }
+.button, .danger { border: 1px solid var(--border); border-radius: 6px; padding: .65rem 1rem; font: inherit; background: var(--surface-dark); color: var(--text); cursor: pointer; }
+.danger { color: #ffb4b4; border-color: #9c5252; }
+.button:hover, .danger:hover { background: var(--surface); }
+.button:disabled, .danger:disabled { opacity: .45; cursor: not-allowed; }
+.button:focus-visible, .danger:focus-visible, .confirm input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; margin-top: 1rem; }
+.confirm { border: 1px solid #9c5252; border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; background: var(--surface-dark); }
+.confirm h2 { margin-top: 0; }
+.confirm label { display: grid; gap: .5rem; }
+.confirm input { width: min(100%, 28rem); box-sizing: border-box; padding: .75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; }
+.error { color: #ffb4b4; }

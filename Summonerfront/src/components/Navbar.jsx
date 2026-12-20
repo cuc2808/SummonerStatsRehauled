@@ -1,3 +1,4 @@
+import { adminRequest } from "../services/AdminApi";
 import logo from "../assets/logo.svg";
 import userIcon from "../assets/icons/user.svg";
 import { useState, useEffect, useRef, useContext } from "react";
@@ -36,6 +37,16 @@ export default Navbar;
 function ProfileDropdown() {
     const { user, profile } = useContext(ProfileContext);
     const [isOpen, setIsOpen] = useState(false);
+    const [adminToken, setAdminToken] = useState(null);
+    useEffect(() => {
+        if (!user?.token) return;
+        const controller = new AbortController();
+        adminRequest(user.token, "/session", { signal: controller.signal }).then(
+            () => { if (!controller.signal.aborted) setAdminToken(user.token); },
+            () => { if (!controller.signal.aborted) setAdminToken(null); },
+        );
+        return () => controller.abort();
+    }, [user]);
     const dropdownRef = useRef(null);
 
     const toggleDropdown = () => {
@@ -76,7 +87,7 @@ function ProfileDropdown() {
                 <ul className={styles.dropdownMenu}>
                     <li><NavLink to="/profile">Profile</NavLink></li>
                     <li><NavLink to="/settings">Settings</NavLink></li>
-                    {user?.roles?.some(role => role.toUpperCase() === "ADMIN") && <li><NavLink to="/admin">Administration</NavLink></li>}
+                    {adminToken === user?.token && <li><NavLink to="/admin">Administration</NavLink></li>}
                     <li><button type="button" onClick={async () => {
                         await fetch("/api/auth/logout", { method: "POST" });
                         localStorage.removeItem("user");

@@ -1,5 +1,6 @@
 import { matchPath, NavLink } from "react-router-dom";
-import { useState } from "react";
+import { ProfileContext } from "./ProfileContext";
+import { useState, useContext } from "react";
 import { useEffect } from "react";
 import styles from "../styles/BurgerMenu.module.css";
 
@@ -21,6 +22,8 @@ const pageNames = {
 
 
 function BurgerMenu({ location }) {
+    const user = useContext(ProfileContext)?.user;
+    const signedIn = Boolean(user?.token);
     const [isOpen, setIsOpen] = useState(!window.matchMedia("(max-width: 768px)").matches);
 
     const handleChange = (event) => {
@@ -40,7 +43,7 @@ function BurgerMenu({ location }) {
     };
 
     const menuItems = {
-        "/": localStorage.getItem("user")
+        "/": signedIn
         ? [
             { label: "Home", to: "/" },
             { label: "Main Account", to: "/main-account" },
@@ -71,7 +74,7 @@ function BurgerMenu({ location }) {
         "/account/:summonerName/:summonerTag/:summonerRegion",
         location.pathname
     );
-    const recentSearch = ["/", "/main-account", "/account-search"].includes(location.pathname)
+    const recentSearch = signedIn && ["/", "/main-account", "/account-search"].includes(location.pathname)
         && localStorage.getItem("recentSearch");
     if (recentSearch) {
         menuItems[location.pathname].push({label: "Recent Search", to: recentSearch});
@@ -79,7 +82,9 @@ function BurgerMenu({ location }) {
 
     const isChampionPage = !matchPath("/champions/tierlist", location.pathname)
         && matchPath("/champions/:championId", location.pathname);
-    const currentMenuItems = isChampionPage ? menuItems["/champions"] : isAccountPage
+    const guestItems = [{ label: "Home", to: "/" }, { label: "Login", to: "/login" }, { label: "Register", to: "/register" }];
+    const privateMenu = isAccountPage || ["/main-account", "/account-search", "/profile", "/settings"].some(path => location.pathname === path || location.pathname.startsWith(path + "/"));
+    const currentMenuItems = !signedIn && privateMenu ? guestItems : isChampionPage ? menuItems["/champions"] : isAccountPage
         ? [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}, {label: "Recent Search", to: location.pathname}]
         : menuItems[location.pathname] || menuItems[parentPath];
 
@@ -90,7 +95,7 @@ function BurgerMenu({ location }) {
                 <div className={styles.menuHeader}>
                     {isOpen && (
                         <p className={styles.pageName}>
-                            {isChampionPage ? "Champion Details" : isAccountPage ? "Recent Search" : (pageNames[location.pathname] ?? pageNames[parentPath] ?? "")}
+                            {!signedIn && privateMenu ? "Account" : isChampionPage ? "Champion Details" : isAccountPage ? (signedIn ? "Recent Search" : "Account") : (pageNames[location.pathname] ?? pageNames[parentPath] ?? "")}
                         </p>
                     )}
                         <button

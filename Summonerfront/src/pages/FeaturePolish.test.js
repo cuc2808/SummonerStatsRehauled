@@ -21,3 +21,25 @@ test("runes omit unused slots, roles have names and unfinished pages offer worki
         assert.equal(matchMode({ queueId: 710, gameMode: "CLASSIC" }), "Ranked 5s");
     } finally { await server.close(); }
 });
+
+
+test("guest account navigation never exposes recent search or main-account controls; dates stay English", async () => {
+    const server = await createServer({ server: { middlewareMode: true, ws: false }, appType: "custom" });
+    const previousWindow = globalThis.window, previousStorage = globalThis.localStorage;
+    try {
+        globalThis.window = { matchMedia: () => ({ matches: false }) };
+        globalThis.localStorage = { getItem: key => key === "recentSearch" ? "/account/Player/TAG/euw1" : null };
+        const { default: Menu } = await server.ssrLoadModule("/src/components/BurgerMenu.jsx");
+        const { ProfileContext } = await server.ssrLoadModule("/src/components/ProfileContext.js");
+        const render = (pathname, user) => renderToStaticMarkup(React.createElement(MemoryRouter, null,
+            React.createElement(ProfileContext.Provider, { value: { user } }, React.createElement(Menu, { location: { pathname } }))));
+        for (const path of ["/", "/account/Player/TAG/euw1", "/account-search", "/main-account"]) {
+            const html = render(path, null);
+            assert.doesNotMatch(html, /Recent Search|Main Account/); assert.match(html, /Login/);
+        }
+        assert.match(render("/", { token: "test-session" }), /Recent Search/);
+        const { default: Filters } = await server.ssrLoadModule("/src/components/ArchiveFilters.jsx");
+        const filters = renderToStaticMarkup(React.createElement(Filters, { onApply: () => {} }));
+        assert.match(filters, /YYYY-MM-DD/); assert.doesNotMatch(filters, /type="date"|Match region|All regions/);
+    } finally { globalThis.window = previousWindow; globalThis.localStorage = previousStorage; await server.close(); }
+});

@@ -103,3 +103,9 @@ test("Arena displays six real subteams and placements without blue/red objective
         assert.match(html, /Timeline is not available for Arena/);
     } finally { await server.close(); }
 });
+
+
+test("archive dates reject impossible dates and localized formats", () => {
+    for (const invalid of ["2026-02-29", "2026-02-31", "2026-13-01", "20/12/2026", "2026-2-1"]) assert.throws(() => filterDates(invalid, ""), /YYYY-MM-DD/);
+    assert.equal(filterDates("2024-02-29", "2024-02-29").to, "2024-03-01T00:00:00.000Z");
+});

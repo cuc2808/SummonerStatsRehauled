@@ -4,6 +4,9 @@ import app.config.HibernateConfig;
 import app.dtos.accountdtos.AccountPreviewDTO;
 import app.entities.Role;
 import app.entities.User;
+import app.exceptions.ApiException;
+import io.javalin.http.HttpStatus;
+import jakarta.persistence.LockModeType;
 import io.javalin.validation.ValidationException;
 import jakarta.persistence.EntityManager;
 import org.hibernate.Hibernate;
@@ -23,6 +26,35 @@ public class UserDAO implements IUserDAO {
                     .map(u -> new AdminUser(u.getId(), u.getUsername(), u.getDisplayName(), u.getRolesAsStrings())).toList();
             long total = manager.createQuery("SELECT count(u) FROM User u", Long.class).getSingleResult();
             return new UserPage(users, total, offset, limit);
+        }
+    }
+
+    public void deleteUser(String actor, long id, String confirmation) {
+        try (EntityManager manager = HibernateConfig.getEntityManagerFactory().createEntityManager()) {
+            var tx = manager.getTransaction(); tx.begin();
+            try {
+                // Serialize admin deletions to keep the administrator invariant under concurrent requests.
+                manager.createQuery("SELECT r FROM Role r WHERE upper(r.role) = 'ADMIN'", Role.class)
+                        .setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultList();
+                User current = manager.createQuery("SELECT u FROM User u WHERE u.username = :name", User.class)
+                        .setParameter("name", actor).getResultStream().findFirst().orElse(null);
+                if (current == null || current.getRolesAsStrings().stream().noneMatch(r -> r.equalsIgnoreCase("ADMIN")))
+                    throw new ApiException(HttpStatus.FORBIDDEN, "Administrator access is required.");
+                User target = manager.find(User.class, id, LockModeType.PESSIMISTIC_WRITE);
+                if (target == null) throw new ApiException(HttpStatus.NOT_FOUND, "User not found.");
+                if (target.getId() == current.getId())
+                    throw new ApiException(HttpStatus.CONFLICT, "You cannot delete your own account from administration.");
+                if (confirmation == null || !confirmation.equals(target.getUsername()))
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "Confirm the exact username before deleting.");
+                if (target.getRolesAsStrings().stream().anyMatch(r -> r.equalsIgnoreCase("ADMIN"))
+                        && manager.createQuery("SELECT count(distinct u.id) FROM User u JOIN u.roles r WHERE upper(r.role) = 'ADMIN'", Long.class).getSingleResult() <= 1)
+                    throw new ApiException(HttpStatus.CONFLICT, "The last administrator cannot be deleted.");
+                manager.remove(target);
+                tx.commit();
+            } catch (RuntimeException failure) {
+                if (tx.isActive()) tx.rollback();
+                throw failure;
+            }
         }
     }
 

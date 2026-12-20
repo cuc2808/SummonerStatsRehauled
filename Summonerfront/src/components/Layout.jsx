@@ -1,4 +1,5 @@
 import { Outlet, useLocation } from "react-router";
+import Footer from "./Footer";
 import Navbar from "./Navbar";
 import BurgerMenu from "./BurgerMenu";
 import ProfileProvider from "./ProfileProvider";
@@ -18,7 +19,7 @@ const location = useLocation();
             </div>
 
 
-            <footer>This is a footer</footer>
+            <Footer />
         </ProfileProvider>
     );
 

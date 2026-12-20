@@ -30,6 +30,8 @@ public class SecurityRoutes {
     }
     public EndpointGroup getSecuredRoutes(){
         return ()->{
+            get("/admin/session", securityController::adminSession, Role.ADMIN);
+            delete("/admin/users/{id}", securityController::deleteUser, Role.ADMIN);
             get("/admin/users", securityController::listUsers, Role.ADMIN);
             path("/protected", ()->{
                 get("/user_demo",(ctx)->ctx.json(jsonMapper.createObjectNode().put("msg",  "Hello from USER Protected")),Role.USER);

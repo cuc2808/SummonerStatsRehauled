@@ -89,6 +89,50 @@ class SecurityRoutesTest {
         RestAssured.reset();
     }
 
+    private static void ensureAdminRole() {
+        try (var em = testEmf.createEntityManager()) {
+            if (em.createQuery("SELECT count(r) FROM Role r WHERE r.role = 'ADMIN'", Long.class).getSingleResult() == 0)
+                new UserDAO().createRole("ADMIN");
+        }
+    }
+
+    @Test
+    void adminDeletionChecksCurrentRoleConfirmationAndPreservesSharedData() throws Exception {
+        ensureAdminRole();
+        var dao = new UserDAO();
+        var actor = dao.createUser("deletion-admin", "test-password");
+        var target = dao.createUser("deletion-target", "test-password");
+        dao.addUserRole(actor.getUsername(), "ADMIN");
+        try (var em = testEmf.createEntityManager()) {
+            em.getTransaction().begin();
+            em.persist(new AccountIdentity("deletion-shared-riot", "SharedPlayer", "TEST", "euw1"));
+            em.find(User.class, target.getId()).getTrackedAccounts().add(new app.entities.TrackedAccount("SharedPlayer", "TEST", "euw1"));
+            em.getTransaction().commit();
+        }
+        String token = new TokenSecurity().createToken(new UserDTO(actor.getUsername(), Set.of("USER", "ADMIN")), ISSUER, 3600000, SECRET_KEY);
+        String normal = new TokenSecurity().createToken(new UserDTO(target.getUsername(), Set.of("USER")), ISSUER, 3600000, SECRET_KEY);
+        String path = "/admin/users/" + target.getId();
+        given().header("Authorization", "Bearer " + token).get("/admin/session").then().statusCode(200).body("username", equalTo(actor.getUsername()));
+        given().contentType(ContentType.JSON).body("{\"username\":\"deletion-target\"}").delete(path).then().statusCode(401);
+        given().header("Authorization", "Bearer " + normal).contentType(ContentType.JSON).body("{\"username\":\"deletion-target\"}").delete(path).then().statusCode(403);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON).body("{\"username\":\"wrong\"}").delete(path).then().statusCode(400);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON).body("{\"username\":\"deletion-admin\"}").delete("/admin/users/" + actor.getId()).then().statusCode(409);
+        try (var em = testEmf.createEntityManager()) {
+            em.getTransaction().begin(); em.find(User.class, actor.getId()).removeRole("ADMIN"); em.getTransaction().commit();
+        }
+        given().header("Authorization", "Bearer " + token).get("/admin/session").then().statusCode(403);
+        given().header("Authorization", "Bearer " + token).get("/admin/users").then().statusCode(403);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON).body("{\"username\":\"deletion-target\"}").delete(path).then().statusCode(403);
+        dao.addUserRole(actor.getUsername(), "ADMIN");
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON).body("{\"username\":\"deletion-target\"}").delete(path).then().statusCode(204);
+        given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON).body("{\"username\":\"deletion-target\"}").delete(path).then().statusCode(404);
+        try (var em = testEmf.createEntityManager()) {
+            org.junit.jupiter.api.Assertions.assertNull(em.find(User.class, target.getId()));
+            org.junit.jupiter.api.Assertions.assertEquals(0L, ((Number) em.createNativeQuery("SELECT count(*) FROM user_tracked_accounts WHERE user_id = " + target.getId(), Long.class).getSingleResult()).longValue());
+            org.junit.jupiter.api.Assertions.assertEquals(1L, em.createQuery("SELECT count(a) FROM AccountIdentity a WHERE a.puuid = 'deletion-shared-riot'", Long.class).getSingleResult());
+        }
+    }
+
     @Test
     void registrationRestoresSessionAndAdminListingIsProtectedAndSanitized() {
         var registered = given().contentType(ContentType.JSON).body("{\"username\":\"session-test\",\"password\":\"test-password\"}")
@@ -101,7 +145,7 @@ class SecurityRoutesTest {
         given().header("Authorization", "Bearer " + cookie).get("/protected/user_demo").then().statusCode(401);
         given().get("/admin/users").then().statusCode(401);
         given().header("Authorization", "Bearer " + token).get("/admin/users").then().statusCode(403);
-        new UserDAO().createRole("ADMIN");
+        ensureAdminRole();
         new UserDAO().addUserRole("session-test", "ADMIN");
         String admin = given().contentType(ContentType.JSON).body("{\"username\":\"session-test\",\"password\":\"test-password\"}")
                 .post("/auth/login").then().statusCode(200).extract().path("token");

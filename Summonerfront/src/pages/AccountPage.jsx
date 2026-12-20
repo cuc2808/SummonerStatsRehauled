@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { findAccountApi } from "../services/ApiClient";
 import { accountApiError } from "../services/ApiErrors.js";
@@ -6,6 +6,7 @@ import styles from "../styles/AccountPage.module.css";
 import Background from "../components/Background";
 import AccountRefreshControl from "../components/AccountRefreshControl";
 import PlayerStatistics from "../components/PlayerStatistics";
+import { ProfileContext } from "../components/ProfileContext";
 import MatchHistory from "../components/MatchHistory";
 
 const winrateLabels = [
@@ -45,12 +46,13 @@ function mostPlayedChampion(matchHistory) {
 }
 
 export default function AccountPage({ mainAccount, mainAccountPuuid, mainSplash }) {
+    const user = useContext(ProfileContext)?.user;
     const params = useParams();
     const { pathname } = useLocation();
     const summonerName = mainAccount?.gameName ?? params.summonerName;
     const summonerTag = mainAccount?.tagLine ?? params.summonerTag;
     const summonerRegion = mainAccount?.region ?? params.summonerRegion;
-    const recentSearchPath = mainAccount ? null : pathname;
+    const recentSearchPath = !mainAccount && user?.token ? pathname : null;
 
     return (
         <AccountContent
