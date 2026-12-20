@@ -1,4 +1,5 @@
 import './styles/App.css'
+import ComingSoon from "./components/ComingSoon";
 import Admin from './pages/Admin';
 import AccountPage from "./pages/AccountPage";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -36,6 +37,13 @@ function App() {
             <Route path="/champions/:championId" element={<ChampionDetail />} />
             <Route path="/leaderboards" element={<Leaderboards />} />
             <Route path="/community" element={<Community />} />
+            <Route path="/community/forums" element={<ComingSoon title="Forums" description="Player discussions and shared experiences are on the way." />} />
+            <Route path="/community/events" element={<ComingSoon title="Events" description="Discover community events and opportunities to play together." />} />
+            <Route path="/community/guides" element={<ComingSoon title="Guides" description="Champion guides and gameplay advice are on the way." />} />
+            <Route path="/leaderboards/challenger" element={<ComingSoon title="Challenger leaderboards" description="Explore the highest ranked players when this feature becomes available." />} />
+            <Route path="/leaderboards/friends" element={<ComingSoon title="Friend leaderboards" description="Compare your progress with friends." />} />
+            <Route path="/leaderboards/own-league" element={<ComingSoon title="Your league" description="Explore players competing in your league." />} />
+            <Route path="/settings/privacy" element={<ComingSoon title="Privacy settings" description="Additional privacy preferences are under development." />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/profile/edit" element={<EditProfile />} />
             <Route path="/admin" element={<Admin />} />

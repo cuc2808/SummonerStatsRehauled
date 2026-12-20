@@ -65,6 +65,8 @@ function BurgerMenu({ location }) {
         "/account-search": [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}],
     }
 
+    const parentPath = ["/community", "/leaderboards", "/settings"].find(path => location.pathname.startsWith(path + "/"));
+
     const isAccountPage = matchPath(
         "/account/:summonerName/:summonerTag/:summonerRegion",
         location.pathname
@@ -79,7 +81,7 @@ function BurgerMenu({ location }) {
         && matchPath("/champions/:championId", location.pathname);
     const currentMenuItems = isChampionPage ? menuItems["/champions"] : isAccountPage
         ? [{label: "Home", to: "/"}, {label: "Main Account", to: "/main-account"}, {label: "Account Search", to: "/account-search"}, {label: "Recent Search", to: location.pathname}]
-        : menuItems[location.pathname];
+        : menuItems[location.pathname] || menuItems[parentPath];
 
     return (
             <div className={`${styles.burgerMenu} ${isOpen ? styles.open : styles.closed}`}
@@ -88,7 +90,7 @@ function BurgerMenu({ location }) {
                 <div className={styles.menuHeader}>
                     {isOpen && (
                         <p className={styles.pageName}>
-                            {isChampionPage ? "Champion Details" : isAccountPage ? "Recent Search" : (pageNames[location.pathname] ?? "")}
+                            {isChampionPage ? "Champion Details" : isAccountPage ? "Recent Search" : (pageNames[location.pathname] ?? pageNames[parentPath] ?? "")}
                         </p>
                     )}
                         <button
