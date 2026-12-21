@@ -1,4 +1,4 @@
-.footer { flex-shrink: 0; width: 100%; margin-top: 3rem; background: var(--surface); color: var(--text-muted); border-top: 1px solid var(--border); }
+.footer { flex-shrink: 0; width: 100%; background: var(--surface); color: var(--text-muted); border-top: 1px solid var(--border); }
 .content { max-width: 1440px; margin: 0 auto; padding: 2.5rem clamp(1.25rem, 4vw, 4rem) 1.5rem; }
 .columns { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 1.6fr) minmax(180px, 1fr); gap: clamp(1.5rem, 4vw, 4rem); padding-bottom: 2rem; }
 .columns section { min-width: 0; }
