@@ -1,6 +1,9 @@
 @media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
   .userOverview > :global(img.layer-back) {
-    transition: left 0.25s ease, width 0.25s ease, max-width 0.25s ease;
+    transition:
+      left 0.25s ease,
+      width 0.25s ease,
+      max-width 0.25s ease;
   }
 }
 
@@ -15,8 +18,13 @@
     transform: translate(-50%, -50%);
   }
 
-  :global(.pageLayout):has(> [data-burger-open="true"]) .userOverview > :global(img.layer-back) {
-    left: calc(var(--layer-back-left) + var(--layer-back-width) * 0.5 - (var(--burger-menu-width) - 60px) * 0.25);
+  :global(.pageLayout):has(> [data-burger-open="true"])
+    .userOverview
+    > :global(img.layer-back) {
+    left: calc(
+      var(--layer-back-left) + var(--layer-back-width) * 0.5 -
+        (var(--burger-menu-width) - 60px) * 0.25
+    );
     max-width: calc(var(--layer-back-width) + (var(--burger-menu-width) - 60px) * 0.7);
   }
 }
@@ -27,7 +35,9 @@
   }
 
   @media (min-width: 769px) and (max-width: 1100px) {
-    :global(.pageLayout):has(> [data-burger-open="true"]) .userOverview > :global(img.layer-back) {
+    :global(.pageLayout):has(> [data-burger-open="true"])
+      .userOverview
+      > :global(img.layer-back) {
       width: min(100%, calc(85% + (var(--burger-menu-width) - 60px) * 0.85));
     }
   }

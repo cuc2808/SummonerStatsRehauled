@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { RegisterApi } from "../services/ApiClient";
+import { register } from "../api/authApi.js";
 import styles from "../styles/Register.module.css";
-import Background from "../components/Background";
+import Background from "../components/common/Background.jsx";
 
 function Register() {
   const defaultBackground = "Ahri_89";
@@ -34,7 +34,7 @@ function Register() {
 
     setBusy(true);
     try {
-      const response = await RegisterApi(username, password);
+      const response = await register(username, password);
 
       if (!response.ok) {
         throw new Error("Failed to register");
@@ -47,7 +47,9 @@ function Register() {
       window.location.href = "/";
     } catch (error) {
       setError(error.message);
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -64,12 +66,30 @@ function Register() {
           <form className={styles.registerForm} onSubmit={handleSubmit}>
             <div className={styles.inputGroup}>
               <h3>Username</h3>
-              <input type="text" required autoComplete="username" aria-label="Username" placeholder="Enter your username" />
+              <input
+                type="text"
+                required
+                autoComplete="username"
+                aria-label="Username"
+                placeholder="Enter your username"
+              />
             </div>
             <div className={styles.inputGroup}>
               <h3>Password</h3>
-              <input type="password" required autoComplete="new-password" aria-label="Password" placeholder="Enter your password" />
-              <input type="password" required autoComplete="new-password" aria-label="Confirm password" placeholder="Confirm your password" />
+              <input
+                type="password"
+                required
+                autoComplete="new-password"
+                aria-label="Password"
+                placeholder="Enter your password"
+              />
+              <input
+                type="password"
+                required
+                autoComplete="new-password"
+                aria-label="Confirm password"
+                placeholder="Confirm your password"
+              />
               <button disabled={busy}>{busy ? "Creating account..." : "Register"}</button>
             </div>
             {error && <p className={styles.error}>{error}</p>}

@@ -1,17 +1,98 @@
-.footer { flex-shrink: 0; width: 100%; background: var(--surface); color: var(--text-muted); border-top: 1px solid var(--border); }
-.content { max-width: 1440px; margin: 0 auto; padding: 2.5rem clamp(1.25rem, 4vw, 4rem) 1.5rem; }
-.columns { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 1.6fr) minmax(180px, 1fr); gap: clamp(1.5rem, 4vw, 4rem); padding-bottom: 2rem; }
-.columns section { min-width: 0; }
-.footer h2 { margin: 0 0 1rem; color: var(--accent); font-size: .9rem; font-weight: 600; }
-.footer p { margin: 0 0 .75rem; font-size: .85rem; line-height: 1.7; }
-.footer strong { color: var(--text); font-weight: 500; white-space: nowrap; }
-.brand img { display: block; width: 180px; max-width: 100%; height: auto; }
-.brand p { margin-top: 1rem; }
-.game { display: flex; justify-content: space-between; gap: .75rem; max-width: 17rem; margin-bottom: .75rem; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-dark); color: var(--text); text-decoration: none; font-size: .85rem; }
-.game:hover { border-color: var(--accent); color: var(--accent); }
-.footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.legal { padding-top: 1.5rem; border-top: 1px solid var(--border); }
-.legal p { max-width: 1100px; font-size: .72rem; line-height: 1.7; }
-.legal .copyright { color: var(--text); font-size: .8rem; }
-@media (max-width: 850px) { .columns { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .brand { grid-column: 1 / -1; } }
-@media (max-width: 520px) { .columns { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .content { padding-top: 2rem; } }
+.footer {
+  flex-shrink: 0;
+  width: 100%;
+  background: var(--surface);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+.content {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 2.5rem clamp(1.25rem, 4vw, 4rem) 1.5rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.6fr) minmax(180px, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding-bottom: 2rem;
+}
+.columns section {
+  min-width: 0;
+}
+.footer h2 {
+  margin: 0 0 1rem;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.footer p {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+.footer strong {
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.brand img {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+}
+.brand p {
+  margin-top: 1rem;
+}
+.game {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 17rem;
+  margin-bottom: 0.75rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.game:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.legal {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.legal p {
+  max-width: 1100px;
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+.legal .copyright {
+  color: var(--text);
+  font-size: 0.8rem;
+}
+@media (max-width: 850px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 520px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .content {
+    padding-top: 2rem;
+  }
+}

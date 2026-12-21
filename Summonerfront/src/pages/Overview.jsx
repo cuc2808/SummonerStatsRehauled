@@ -1,20 +1,22 @@
-import GuestOverview from "./GuestOverview";
-import UserOverview from "./UserOverview";
+import GuestOverview from "./GuestOverview.jsx";
+import UserOverview from "./UserOverview.jsx";
 import styles from "../styles/Overview.module.css";
-import Background from "../components/Background";
+import Background from "../components/common/Background.jsx";
 import { useContext } from "react";
-import { ProfileContext } from "../components/ProfileContext";
+import { ProfileContext } from "../context/ProfileContext.js";
 
 function Overview() {
   const defaultWallpaper = "Ahri_0";
-  const isLoggedIn = Boolean(localStorage.getItem("user"));
-  const { splash } = useContext(ProfileContext);
+  const { user, splash } = useContext(ProfileContext);
+  const isLoggedIn = Boolean(user?.token);
   const selectedWallpaper = splash
     ? `${splash.championId}_${splash.num}`
     : localStorage.getItem("user.selectedWallpaper") || defaultWallpaper;
 
   return (
-    <div className={`layer-container ${styles.clipBackground} ${isLoggedIn ? styles.userOverview : ""}`}>
+    <div
+      className={`layer-container ${styles.clipBackground} ${isLoggedIn ? styles.userOverview : ""}`}
+    >
       {!isLoggedIn && (
         <>
           <Background imageName={defaultWallpaper} height="70vh" />
@@ -23,8 +25,13 @@ function Overview() {
       )}
       {isLoggedIn && (
         <>
-        <Background imageName={selectedWallpaper} opacity="0.85" height="70vh" positionTop="-7vh"  />
-        <UserOverview />
+          <Background
+            imageName={selectedWallpaper}
+            opacity="0.85"
+            height="70vh"
+            positionTop="-7vh"
+          />
+          <UserOverview />
         </>
       )}
     </div>

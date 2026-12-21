@@ -1,118 +1,120 @@
-# React + Vite
+# SummonerStats frontend
 
-## Champion statistics (phase 6)
+React-frontenden til SummonerStats. Koden bruger React, React Router og Vite.
+Denne guide beskriver strukturen og viser, hvor du kan begynde din eksamensforberedelse.
 
-Champion Details reads the archive statistics endpoint with position, match-region
-and sample selectors. Shared cards and the duration chart show sample sizes and
-the distinct pick/ban denominators. Matchups link to their champion pages and
-require at least 20 known same-position results. See [phase 6 behavior and checks](../deployment/phase-6-champion-statistics.md).
+## Kør projektet
 
-## Expandable match history (phase 5)
+```sh
+npm ci
+npm run dev
+npm run lint
+npm test
+npm run build
+npm run format
+npm run format:check
+```
 
-Account pages share inline match cards with Overview, Scoreboard and Performance
-tabs. Only one card opens at a time; full details load on demand and are reused
-when reopening. See [data flow and targeted checks](../deployment/phase-5-match-cards.md).
+Den lokale backend skal køre på port 7070. Vite videresender `/api/account/find`
+til backendens `/account/find`. I produktion håndterer Nginx den samme opdeling.
+Riot API-nøglen ligger i backenden.
 
-## Player statistics (phase 4)
+## Find rundt
 
-Main Account, public account search results and tracked-account detail links all
-use `AccountPage` with the shared `PlayerStatistics` section. It reads phase 3's
-`GET /api/account/{puuid}/statistics` and displays cards, champion performance and
-win rate by duration. Queue and sample selectors choose Solo/Duo, Flex or ARAM and
-20, 50 or 100 archived games. Season-ranked win rates remain separately labelled.
+| Mappe/fil         | Ansvar                                                            |
+| ----------------- | ----------------------------------------------------------------- |
+| `src/main.jsx`    | Starter React og indlæser globale styles.                         |
+| `src/App.jsx`     | Forbinder URL-adresser med sider gennem React Router.             |
+| `src/pages/`      | Sider, der samler komponenter og data til en route.               |
+| `src/components/` | UI-komponenter opdelt efter område.                               |
+| `src/hooks/`      | React-logik med state, effects og oprydning.                      |
+| `src/context/`    | Loginstatus, profil og splash-præference, som deles mellem sider. |
+| `src/api/`        | HTTP-kald, svarvalidering og API-fejl.                            |
+| `src/utils/`      | Formatering, filtrering, sortering og hjælpefunktioner.           |
+| `src/config/`     | Navigation og indhold til kommende sider.                         |
+| `src/styles/`     | CSS Modules samt fælles tema og layout.                           |
+| `src/fixtures/`   | Kunstige data, som kun bruges af tests.                           |
 
-The overview shows four compact statistics for main/tracked accounts. Search,
-platform filtering and stable statistic sorting operate on loaded results.
-See [phase 4 behavior, architecture and tests](../deployment/phase-4-player-statistics.md).
+Komponenterne er grupperet i `accounts`, `admin`, `champions`, `common`, `layout`,
+`matches`, `profile` og `statistics`. Komponenter har PascalCase-navne og `.jsx`;
+hooks hedder `use...`, og almindelige JS-funktioner har camelCase-navne.
+Tests ligger ved den side eller funktion, de tester, og hedder `*.test.js`.
+Prettier holder formateringen ens. `npm run format` retter den, mens `format:check`
+kun kontrollerer. CI kører formatkontrol, lint, tests og produktionsbuild.
 
-## Champion pages
+## Læs et brugerflow fra start til slut
 
-Champion cards link to `/champions/:championId`, for example `/champions/Ahri`.
-The public profile combines stored champion details and abilities from
-`GET /api/champion/{id}` and `GET /api/champion/{id}/abilities`.
-It shows the champion's roles, ratings, abilities with rank values, base stats,
-lore, gameplay tips, and a large skin preview with a horizontal thumbnail carousel.
-Previous/next controls and keyboard navigation keep the selected thumbnail visible
-without moving the page vertically. Descriptions are rendered as
-text, with catalog formatting and entities converted to readable text.
+### Login og profil
 
-Both endpoints use database data. A page refresh or direct link works through
-the existing SPA fallback. Missing champions show an error with a link back to
-the list; interrupted requests are cancelled when navigating away.
+1. `pages/Login.jsx` og `Register.jsx` sender formularen til `api/authApi.js`.
+2. Svarets access-token gemmes i localStorage gennem `utils/userSession.js`.
+3. `hooks/useSession.js` gendanner og fornyer sessionen gennem backendens HttpOnly-cookie.
+4. `context/ProfileProvider.jsx` henter profil og splash-præference og deler dem gennem `ProfileContext`.
 
-## Account refresh and branding
+Browserens læsning af tokenets udløbstid er kun en hjælp til UI'et. Den beviser ikke,
+at et token er gyldigt. Adgang og roller kontrolleres af backenden.
 
-Account pages and the main/tracked account cards provide a Refresh data button.
-It posts the account's game name, tagline and region to `/api/account/update` and
-replaces the displayed data on success. Requests are disabled while updating;
-existing data remains visible on failure, including Riot rate-limit wait messages.
-The favicon uses the shield from the existing SummonerStats logo.
+### Kontosøgning og brugeroversigt
 
-Tracked accounts filter immediately by player name, tagline, Riot ID and selected
-region. Exact and prefix matches appear first, with the original saved order used
-for ties. Clearing the filters restores the full saved list without modifying it.
-The guest homepage provides a compact search form, visible registration action,
-and an anchor to a dashboard preview below the search.
+1. `AccountSearch` validerer `navn#tag` og navigerer til kontorouten.
+2. `AccountPage` læser routeparametre og sender dem til `AccountOverview`.
+3. `useAccount` henter kontoen gennem `api/accountApi.js`.
+4. `AccountOverview` viser profil, ranked-resultater, `PlayerStatistics` og `MatchHistory`.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+`UserOverview` er sammensat af `ProfileSummaryCard`, `MainAccountSection` og
+`TrackedAccounts`. `useOverviewAccounts` henter deres data gennem `api/overviewApi.js`
+med højst to samtidige kontoopslag. Kontodata bevares, selv hvis statistikdelen fejler.
+Søgning og sortering af sporede konti sker lokalt gennem `utils/trackedAccounts.js`.
 
-Currently, two official plugins are available:
+### Kampkort og Timeline
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+`MatchHistory` styrer listen, filtre og paginering. `MatchCard` viser en enkelt kamp.
+Detaljer hentes først, når kortet åbnes. `MatchDetails` vælger mellem `MatchOverview`,
+`MatchScoreboard`, `MatchPerformance` og `MatchTimeline`.
 
-## React Compiler
+`MatchTimeline` henter data; `MatchTimelineView` viser kontroller og events;
+`TimelineChart` tegner grafen. Eventtekster ligger i `utils/timelinePresentation.js`.
+`utils/matchLoader.js` deler samtidige forespørgsler og genbruger færdige svar.
+En fejl kan prøves igen. Arena viser ikke en blå/rød Timeline.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Champions
 
-## Expanding the ESLint configuration
+`Champions` henter kataloget og filtrerer det med lokal state. `ChampionCard` henter
+abilities ved hover eller tastaturfokus. `ChampionDetail` henter den valgte champion
+og sender data til `ChampionProfile`, som bruger `AbilityDetails`, `SkinSlider`
+og `ChampionStatistics`. HTML-lignende championtekster vises som tekst, ikke fri HTML.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Administration
 
+`Admin` kontrollerer sessionen i backend-API'et, før brugerlisten indlæses.
+`AdminUsersTable` viser brugerne; `DeleteUserConfirmation` viser bekræftelsen.
+Backenden genkontrollerer den aktuelle ADMIN-rolle og beskytter mod sletning af
+egen konto og sidste administrator. Skjulte knapper er ikke adgangskontrol.
 
-## Registrering
+## Det vigtige at kunne forklare
 
-Start backend på `http://localhost:7070`, og start frontend med `npm run dev`.
-Genstart frontend, hvis den allerede kørte, da proxyindstillingerne blev ændret.
+- Hvad er forskellen på props, lokal state og context?
+- Hvilken komponent ejer en værdi, og hvem får den som prop?
+- Hvorfor starter HTTP-kald i en effect eller en event-handler?
+- Hvad gør dependency-listen og cleanup-funktionen i en effect?
+- Hvordan vises loading, tomme resultater og fejl?
+- Hvordan undgår vi at vise et gammelt svar efter skift af spiller eller filter?
+- Hvorfor kontrolleres login og adminadgang i backenden?
+- Hvor beregnes statistik, og hvorfor viser vi sample-størrelse og manglende data?
 
-Register sender kun `username` og `password`. Backend understøtter endnu ikke email.
-Efter oprettelse vises en besked og et link til Login; registrering logger ikke automatisk ind.
+Start med `pages/UserOverview.jsx`, `hooks/useAccount.js` og
+`components/matches/MatchDetails.jsx`. De viser komponentopdeling, datahentning
+og sammensætning af UI med almindelige React-komponenter og hooks.
 
-Browseren kalder `/api/auth/register`. Vite videresender `/api/*` til backend på port 7070
-og fjerner `/api`, så kaldet rammer `/auth/register`. Samme proxy bruges ved `npm run preview`.
-Ved produktion skal webserveren tilsvarende videresende `/api/*` til backend.
+## Afgrænsning
 
-Kør `npm test` for at kontrollere registreringskaldet med simulerede API-svar.
-Testene opretter ingen brugere i databasen.
+Arkivstatistik beregnes af backenden ud fra de gemte kampe, ikke nødvendigvis hele
+Riot-kontoens historik. Ranked-sæsonresultater og arkivstatistik vises derfor hver for sig.
+Manglende målinger vises som utilgængelige frem for opdigtede nuller.
 
+Nogle sider er bevidste coming-soon-sider. Deres tekster ligger i
+`config/comingSoonPages.js`; de er ikke færdige features. Pladsholderkortet for en
+manglende hovedkonto er også UI, ikke rigtige spillerdata.
 
-## Login
-
-Login sender `username` og `password` til `/api/auth/login`, der videresendes til
-backendens `/auth/login`. Ved succes gemmes JWT i den eksisterende `jwtToken`-nøgle
-og brugeren sendes til My Profile. Password gemmes ikke i browserens lager.
-
-Topmenuen viser Profile ved login. Sign out fjerner tokenet og sender brugeren til Login.
-Ved genindlæsning gendannes visningsstatus fra tokenet, hvis det ikke er udløbet.
-Backend står stadig for at validere tokenet ved beskyttede API-kald.
-
-
-## Deployment på summonerstats.com
-
-Frontenden bliver i `Summonerfront` i det fælles repository.
-GitHub-workflowet `.github/workflows/frontend.yml` tester og bygger frontenden
-og publicerer `cuc2808/summonerstats-frontend:latest` ved frontendændringer på
-`main`. Pull requests bygger uden at publicere. Hvert publiceret image har også
-et `sha-<commit>`-tag til rollback.
-
-Frontendens Dockerfile bygger med Node og serverer `dist` med Nginx.
-Node og Vites udviklingsserver bruges ikke som produktionsserver.
-Frontendcontaineren lytter via `127.0.0.1:8081` på serveren. Hostens Nginx
-håndterer HTTPS og sender `/api/*` til port 7070 med `/api` fjernet.
-Øvrige adresser sendes til frontendcontaineren, der understøtter React-routing.
-
-Alle backendkald bruger relative `/api`-adresser og følger derfor sidens domæne
-og HTTP/HTTPS. Lokalt håndterer Vite allerede samme videresendelse.
-`npm run preview` er kun til lokal kontrol af buildet.
-
-Serverfiler og installationsrækkefølge findes i `../deployment/README.md`.
+Historikken bag de større features og backendens deployment findes under repositoryets
+`deployment/`. Denne README beskriver frontendens nuværende struktur.

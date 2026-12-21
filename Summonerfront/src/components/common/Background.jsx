@@ -1,0 +1,41 @@
+export default function Background({
+  imageName,
+  positionTop,
+  positionLeft,
+  opacity,
+  height,
+  width,
+  centerOpacity,
+  borderOpacity,
+  gradientType,
+}) {
+  const backgroundUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${imageName}.jpg`;
+
+  const top = positionTop || "-5%";
+  const left = positionLeft || "40%";
+  const imgOpacity = opacity || "0.4";
+  const imgHeight = height || "70%";
+  const imgWidth = width || "70%";
+  const imgCenterOpacity = centerOpacity || "20%";
+  const imgBorderOpacity = borderOpacity || "70%";
+  const gradient = gradientType
+    ? gradientType
+    : `radial-gradient(ellipse at center, #000 ${imgCenterOpacity}, transparent ${imgBorderOpacity})`;
+
+  return (
+    <img
+      className="layer-back"
+      src={backgroundUrl}
+      alt=""
+      aria-hidden="true"
+      style={{
+        "--layer-back-width": imgWidth,
+        "--layer-back-height": imgHeight,
+        "--layer-back-top": top,
+        "--layer-back-left": left,
+        "--layer-back-opacity": imgOpacity,
+        "--layer-back-mask": gradient,
+      }}
+    />
+  );
+}

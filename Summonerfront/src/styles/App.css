@@ -14,7 +14,6 @@
   overflow-x: clip;
   padding-left: var(--burger-menu-width);
   transition: padding-left 0.25s ease;
-  
 }
 
 @media (max-width: 768px) {
@@ -88,9 +87,11 @@
     object-position: center;
     transform: none;
     opacity: max(0, calc(min(var(--layer-back-opacity, 1), 0.6) - 0.1));
-    -webkit-mask-image: linear-gradient(to right, transparent, black 30%, black 85%, transparent),
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, black 30%, black 85%, transparent),
       linear-gradient(to bottom, transparent, black 12%, black 70%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 30%, black 85%, transparent),
+    mask-image:
+      linear-gradient(to right, transparent, black 30%, black 85%, transparent),
       linear-gradient(to bottom, transparent, black 12%, black 70%, transparent);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;

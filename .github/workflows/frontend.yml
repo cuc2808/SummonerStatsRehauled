@@ -41,6 +41,7 @@ jobs:
         working-directory: Summonerfront
         run: |
           npm ci
+          npm run format:check
           npm run lint
           npm test
           npm run build

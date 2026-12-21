@@ -1,47 +1,225 @@
-.section { margin: 2rem 0; min-width: 0; }
-.heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
-.heading h2, .heading p { margin: 0 0 .4rem; }
-.filters { display: flex; flex-wrap: wrap; gap: .75rem; }
-.filters label { display: grid; gap: .35rem; color: var(--text-muted); font-size: .85rem; }
-.filters select, .retry { padding: .6rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-dark); color: var(--text); font: inherit; }
-.retry { cursor: pointer; }
-.note { color: var(--text-muted); font-size: .82rem; line-height: 1.5; }
-.sampleWarning { color: var(--accent); font-size: .85rem; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: .75rem; margin: 1rem 0; }
-.card { min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-dark); }
-.card dt { color: var(--text-muted); font-size: .85rem; }
-.card dd { margin: .4rem 0; font-size: 1.5rem; color: var(--accent); font-weight: var(--font-weight-emphasis); }
-.card small { color: var(--text-muted); font-size: .75rem; }
-.breakdown { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
-.subsection, .chart { min-width: 0; padding: 1rem; margin: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-dark); }
-.subsection h3, .chart figcaption { margin: 0 0 1rem; font-size: 1rem; font-weight: var(--font-weight-emphasis); }
-.tableScroll { overflow-x: auto; max-width: 100%; }
-.tableScroll table { border-collapse: collapse; width: 100%; font-size: .85rem; }
-.tableScroll th, .tableScroll td { text-align: left; padding: .65rem .5rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
-.tableScroll thead { color: var(--text-muted); }
-.champion { display: flex; align-items: center; gap: .5rem; color: var(--text); text-decoration: none; }
-.champion:hover { color: var(--accent); }
-.champion img { width: 2rem; height: 2rem; border-radius: 4px; }
-.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.chart text { fill: var(--text-muted); font-size: 18px; }
-.gridLine { stroke: var(--border); stroke-width: 1; }
-.chartLine { stroke: var(--accent); stroke-width: 2; }
-.chartPoint { fill: var(--accent); }
-.chart summary { color: var(--accent); cursor: pointer; font-size: .85rem; }
-.compact { width: 100%; min-width: 0; grid-column: 1 / -1; }
-.compactCards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin: .5rem 0 0; }
-.compactCards .card { padding: .6rem; }
-.compactCards dd { font-size: 1.15rem; }
-.visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 900px) { .breakdown { grid-template-columns: minmax(0, 1fr); } }
+.section {
+  margin: 2rem 0;
+  min-width: 0;
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.heading h2,
+.heading p {
+  margin: 0 0 0.4rem;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.filters label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.filters select,
+.retry {
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+  color: var(--text);
+  font: inherit;
+}
+.retry {
+  cursor: pointer;
+}
+.note {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.sampleWarning {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+}
+.card dt {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.card dd {
+  margin: 0.4rem 0;
+  font-size: 1.5rem;
+  color: var(--accent);
+  font-weight: var(--font-weight-emphasis);
+}
+.card small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.breakdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+.subsection,
+.chart {
+  min-width: 0;
+  padding: 1rem;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+}
+.subsection h3,
+.chart figcaption {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: var(--font-weight-emphasis);
+}
+.tableScroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.tableScroll table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+}
+.tableScroll th,
+.tableScroll td {
+  text-align: left;
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.tableScroll thead {
+  color: var(--text-muted);
+}
+.champion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.champion:hover {
+  color: var(--accent);
+}
+.champion img {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 4px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart text {
+  fill: var(--text-muted);
+  font-size: 18px;
+}
+.gridLine {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.chartLine {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.chartPoint {
+  fill: var(--accent);
+}
+.chart summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.compact {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+.compactCards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+}
+.compactCards .card {
+  padding: 0.6rem;
+}
+.compactCards dd {
+  font-size: 1.15rem;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .breakdown {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 420px) {
-    .chart text { font-size: 20px; }
-    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .compactCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .card { padding: .75rem; }
+  .chart text {
+    font-size: 20px;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .compactCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    padding: 0.75rem;
+  }
 }
 
-.advanced { margin: 1rem 0; padding: .8rem; border: 1px solid var(--border); border-radius: 6px; }
-.advanced summary { color: var(--accent); cursor: pointer; margin-bottom: .6rem; }
-.filters input { padding: .6rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-dark); color: var(--text); font: inherit; max-width: 100%; min-width: 0; }
-.filters { align-items: end; }
+.advanced {
+  margin: 1rem 0;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.advanced summary {
+  color: var(--accent);
+  cursor: pointer;
+  margin-bottom: 0.6rem;
+}
+.filters input {
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+  color: var(--text);
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.filters {
+  align-items: end;
+}

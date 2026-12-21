@@ -1,80 +1,378 @@
-.section { min-width: 0; margin-top: 2rem; }
-.list { display: grid; gap: .8rem; list-style: none; padding: 0; margin: 1rem 0; }
-.card { min-width: 0; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-dark); overflow: hidden; }
-.header { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(180px, 1fr) minmax(180px, 1.4fr) 1rem; align-items: center; gap: 1rem; width: 100%; padding: 1rem; border: 0; color: var(--text); background: transparent; text-align: left; cursor: pointer; font: inherit; }
-.header:hover { background: var(--surface-light); }
-.header:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
-.identity { display: flex; align-items: center; gap: .65rem; min-width: 0; }
-.identity strong, .identity small, .identity > span > span, .kda small { display: block; }
-.identity small, .kda small { margin-top: .3rem; color: var(--text-muted); font-size: .75rem; }
-.largeIcon { width: 3rem; height: 3rem; border-radius: 5px; }
-.victory { color: #80d5aa; }
-.defeat { color: #f19999; }
-.chevron { color: var(--accent); }
-.equipment { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
-.equipmentGroup { display: block; max-width: 100%; min-width: 0; }
-.equipmentLabel { display: block; margin-bottom: .15rem; color: var(--text-muted); font-size: .65rem; }
-.icons { display: flex; flex-wrap: wrap; gap: 2px; }
-.slot { display: inline-flex; align-items: center; justify-content: center; min-width: 21px; height: 23px; border: 1px solid var(--border); border-radius: 3px; font-size: .65rem; color: var(--text-muted); }
-.slot img { width: 23px; height: 23px; object-fit: contain; }
-.unavailable { color: var(--text-muted); }
-.details { padding: 0 1rem 1rem; border-top: 1px solid var(--border); min-width: 0; }
-.tabs { display: flex; gap: .4rem; overflow-x: auto; margin: .75rem 0; }
-.tabs button, .message button, .loadMore { padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
-.tabs [aria-selected="true"] { color: var(--accent); border-color: var(--accent); }
-.message { padding: 1rem; }
-.teamGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.team { padding: .8rem; background: var(--surface); border-radius: 5px; }
-.team h4 { margin: 0 0 .75rem; }
-.objectives { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: 0; }
-.objectives dt { color: var(--text-muted); font-size: .8rem; }
-.objectives dd { margin: .2rem 0 0; color: var(--accent); }
-.tableScroll { overflow-x: auto; max-width: 100%; }
-.tableScroll table { border-collapse: collapse; width: 100%; font-size: .8rem; }
-.tableScroll th, .tableScroll td { padding: .65rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-.tableScroll small { display: block; margin-top: .25rem; color: var(--text-muted); }
-.tableScroll a { color: var(--text); }
-.tableScroll td:last-child { min-width: 190px; }
-.championLink { display: flex; align-items: center; gap: .4rem; margin-top: .4rem; text-decoration: none; font-weight: normal; }
-.championIcon { width: 1.6rem; height: 1.6rem; border-radius: 4px; }
-.focusedPlayer { background: var(--accent-muted); }
-.focusedPlayer th { box-shadow: inset 3px 0 var(--accent); }
-.you { display: block; color: var(--accent); font-size: .65rem; }
-.metricSelect { display: flex; align-items: center; gap: .6rem; }
-.metricSelect select { padding: .5rem; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); max-width: 100%; }
-.bars { list-style: none; padding: 0; display: grid; gap: .4rem; }
-.bars li { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(50px, 3fr) 70px; gap: .7rem; align-items: center; padding: .4rem; border-radius: 4px; font-size: .8rem; }
-.bars small { display: block; color: var(--text-muted); font-size: .65rem; }
-.focusedBar { background: var(--accent-muted); }
-.barTrack { height: .7rem; background: var(--surface); border-radius: 3px; overflow: hidden; }
-.barTrack > span { display: block; height: 100%; }
-.blueBar { background: #6ea7db; }
-.redBar { background: #d98686; }
-.bars strong { text-align: right; }
-.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.section {
+  min-width: 0;
+  margin-top: 2rem;
+}
+.list {
+  display: grid;
+  gap: 0.8rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-dark);
+  overflow: hidden;
+}
+.header {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(180px, 1fr) minmax(180px, 1.4fr) 1rem;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.header:hover {
+  background: var(--surface-light);
+}
+.header:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.identity strong,
+.identity small,
+.identity > span > span,
+.kda small {
+  display: block;
+}
+.identity small,
+.kda small {
+  margin-top: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.largeIcon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 5px;
+}
+.victory {
+  color: #80d5aa;
+}
+.defeat {
+  color: #f19999;
+}
+.chevron {
+  color: var(--accent);
+}
+.equipment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.equipmentGroup {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+.equipmentLabel {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--text-muted);
+  font-size: 0.65rem;
+}
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 23px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+.slot img {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+.unavailable {
+  color: var(--text-muted);
+}
+.details {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.tabs button,
+.message button,
+.loadMore {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+}
+.tabs [aria-selected="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.message {
+  padding: 1rem;
+}
+.teamGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.team {
+  padding: 0.8rem;
+  background: var(--surface);
+  border-radius: 5px;
+}
+.team h4 {
+  margin: 0 0 0.75rem;
+}
+.objectives {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 0;
+}
+.objectives dt {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.objectives dd {
+  margin: 0.2rem 0 0;
+  color: var(--accent);
+}
+.tableScroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.tableScroll table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.8rem;
+}
+.tableScroll th,
+.tableScroll td {
+  padding: 0.65rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.tableScroll small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+}
+.tableScroll a {
+  color: var(--text);
+}
+.tableScroll td:last-child {
+  min-width: 190px;
+}
+.championLink {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  text-decoration: none;
+  font-weight: normal;
+}
+.championIcon {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 4px;
+}
+.focusedPlayer {
+  background: var(--accent-muted);
+}
+.focusedPlayer th {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.you {
+  display: block;
+  color: var(--accent);
+  font-size: 0.65rem;
+}
+.metricSelect {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.metricSelect select {
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  max-width: 100%;
+}
+.bars {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(50px, 3fr) 70px;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.4rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+.bars small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.65rem;
+}
+.focusedBar {
+  background: var(--accent-muted);
+}
+.barTrack {
+  height: 0.7rem;
+  background: var(--surface);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.barTrack > span {
+  display: block;
+  height: 100%;
+}
+.blueBar {
+  background: #6ea7db;
+}
+.redBar {
+  background: #d98686;
+}
+.bars strong {
+  text-align: right;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 @media (max-width: 1000px) {
-    .header { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 1rem; gap: .75rem; }
-    .header > .equipment { grid-column: 1 / 3; }
-    .chevron { grid-column: 3; grid-row: 1; }
+  .header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 1rem;
+    gap: 0.75rem;
+  }
+  .header > .equipment {
+    grid-column: 1 / 3;
+  }
+  .chevron {
+    grid-column: 3;
+    grid-row: 1;
+  }
 }
 @media (max-width: 600px) {
-    .header { padding: .75rem; }
-    .teamGrid { grid-template-columns: minmax(0, 1fr); }
-    .details { padding: 0 .65rem .65rem; }
-    .bars li { grid-template-columns: minmax(75px, 1fr) minmax(35px, 1.5fr) 55px; gap: .35rem; }
-    .largeIcon { width: 2rem; height: 2rem; }
-    .kda { font-size: .85rem; }
-    .metricSelect { flex-wrap: wrap; }
+  .header {
+    padding: 0.75rem;
+  }
+  .teamGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .details {
+    padding: 0 0.65rem 0.65rem;
+  }
+  .bars li {
+    grid-template-columns: minmax(75px, 1fr) minmax(35px, 1.5fr) 55px;
+    gap: 0.35rem;
+  }
+  .largeIcon {
+    width: 2rem;
+    height: 2rem;
+  }
+  .kda {
+    font-size: 0.85rem;
+  }
+  .metricSelect {
+    flex-wrap: wrap;
+  }
 }
 
-.timelineChart { display: block; width: 100%; height: auto; margin: 1rem 0; }
-.timelineChart text { fill: var(--text-muted); font-size: 15px; }
-.timelineGrid { stroke: var(--border); }
-.timeControl { display: grid; gap: .5rem; margin: 1rem 0; }
-.timeControl input { width: 100%; accent-color: var(--accent); }
-.skillOrder { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; list-style: none; }
-.skillOrder li { display: grid; gap: .2rem; text-align: center; padding: .4rem .65rem; background: var(--surface); border-radius: 4px; }
-.skillOrder span { font-size: .65rem; color: var(--text-muted); }
-.timelineEvents { list-style: none; padding: 0; max-height: 26rem; overflow-y: auto; }
-.timelineEvents li { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); gap: .5rem; padding: .65rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
-.timelineEvents time { color: var(--accent); }
+.timelineChart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1rem 0;
+}
+.timelineChart text {
+  fill: var(--text-muted);
+  font-size: 15px;
+}
+.timelineGrid {
+  stroke: var(--border);
+}
+.timeControl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.timeControl input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.skillOrder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+.skillOrder li {
+  display: grid;
+  gap: 0.2rem;
+  text-align: center;
+  padding: 0.4rem 0.65rem;
+  background: var(--surface);
+  border-radius: 4px;
+}
+.skillOrder span {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+.timelineEvents {
+  list-style: none;
+  padding: 0;
+  max-height: 26rem;
+  overflow-y: auto;
+}
+.timelineEvents li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.timelineEvents time {
+  color: var(--accent);
+}

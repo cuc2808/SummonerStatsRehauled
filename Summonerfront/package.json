@@ -8,7 +8,9 @@
     "build": "node_modules/.bin/vite build",
     "lint": "node_modules/.bin/eslint .",
     "preview": "node_modules/.bin/vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "format": "prettier --write src README.md vite.config.js eslint.config.js",
+    "format:check": "prettier --check src README.md vite.config.js eslint.config.js"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -24,6 +26,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
+    "prettier": "3.10.3",
     "vite": "^8.3.6"
   }
 }

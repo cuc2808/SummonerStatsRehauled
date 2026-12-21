@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { LoginApi } from "../services/ApiClient";
+import { login } from "../api/authApi.js";
 import styles from "../styles/Login.module.css";
-import Background from "../components/Background";
+import Background from "../components/common/Background.jsx";
 
 function Login() {
   const defaultBackground = "Akali_92";
@@ -18,12 +18,14 @@ function Login() {
 
     setBusy(true);
     try {
-      const response = await LoginApi(username, password);
+      const response = await login(username, password);
       if (!response.ok) throw new Error("Invalid username or password");
       window.location.href = "/";
-    } catch (failure) { setError(failure.message); }
-    finally { setBusy(false); }
-
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -46,11 +48,23 @@ function Login() {
             <div className="login-page">
               <div className={styles.inputGroup}>
                 <h3>Username</h3>
-                <input type="text" required autoComplete="username" aria-label="Username" placeholder="Enter your username" />
+                <input
+                  type="text"
+                  required
+                  autoComplete="username"
+                  aria-label="Username"
+                  placeholder="Enter your username"
+                />
               </div>
               <div className={styles.inputGroup}>
                 <h3>Password</h3>
-                <input type="password" required autoComplete="current-password" aria-label="Password" placeholder="Enter your password" />
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  aria-label="Password"
+                  placeholder="Enter your password"
+                />
                 <button disabled={busy}>{busy ? "Logging in..." : "Login"}</button>
               </div>
               {error && <p className={styles.error}>{error}</p>}

@@ -1,12 +1,9 @@
-
-
 .accountSearchSearchHeading {
   font-size: 0.75rem;
   font-weight: var(--font-weight-emphasis);
   color: var(--text-muted);
   margin-bottom: 0.25rem;
 }
-
 
 .accountSearchIcon {
   grid-area: icon;
@@ -49,7 +46,7 @@
   align-items: center;
   column-gap: 0.5rem;
   width: 100%;
-  padding: 0.50rem;
+  padding: 0.5rem;
   box-sizing: border-box;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -71,7 +68,7 @@
   min-width: 0;
   box-sizing: border-box;
   align-items: center;
-  gap: 0.80rem;
+  gap: 0.8rem;
   justify-content: flex-end;
   white-space: nowrap;
 }
@@ -114,7 +111,6 @@
   border: none;
   border-left: 1px solid var(--border);
   cursor: pointer;
-  
 }
 
 .submitButtonContainer select:focus-visible {
@@ -299,7 +295,7 @@
 .accountActions {
   display: flex;
   flex-direction: column;
-  gap: .6rem;
+  gap: 0.6rem;
   min-width: 0;
   max-width: 14rem;
   flex-shrink: 0;
@@ -392,7 +388,7 @@
 }
 
 .mainAccountInfoText h4 {
-    color: var(--text-muted);
+  color: var(--text-muted);
 }
 
 .queueType {
@@ -438,7 +434,7 @@
 }
 
 .clearTrackedSearch {
-  padding: .5rem;
+  padding: 0.5rem;
   border: 0;
   background: transparent;
   color: var(--accent);
@@ -638,10 +634,23 @@
   }
 }
 
-.mainAccountCard { flex-wrap: wrap; }
-.trackedAccountsSearchBar select { min-width: 0; max-width: 100%; background: var(--surface-dark); color: var(--text); }
+.mainAccountCard {
+  flex-wrap: wrap;
+}
+.trackedAccountsSearchBar select {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface-dark);
+  color: var(--text);
+}
 @media (max-width: 520px) {
-  .trackedAccountsSearchBar select[aria-label="Sort tracked accounts"] { grid-column: 1 / -1; width: 100%; }
+  .trackedAccountsSearchBar select[aria-label="Sort tracked accounts"] {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }
 
-.MainAccountButton { text-decoration: none; text-align: center; }
+.MainAccountButton {
+  text-decoration: none;
+  text-align: center;
+}

@@ -1,23 +1,134 @@
-.section { min-width: 0; margin-top: 3rem; scroll-margin-top: 1.5rem; }
-.heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
-.heading h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); }
-.filters { display: flex; flex-wrap: wrap; gap: .6rem; }
-.filters label { display: grid; gap: .35rem; color: var(--text-muted); font-size: .8rem; }
-.filters select, .retry { padding: .6rem; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-dark); color: var(--text); font: inherit; max-width: 100%; }
-.retry { cursor: pointer; }
-.note { color: var(--text-muted); font-size: .82rem; line-height: 1.6; }
-.warning { color: var(--accent); font-size: .85rem; }
-.breakdown { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 1rem; margin-top: 1.5rem; }
-.breakdown h3 { margin-top: 0; }
-.matchupGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.matchupGroup { min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-dark); }
-.matchupGroup h4 { margin: 0 0 .75rem; color: var(--accent); }
-.matchupList { list-style: none; padding: 0; margin: 0; }
-.matchupList li { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .65rem 0; border-top: 1px solid var(--border); }
-.opponent { display: flex; align-items: center; gap: .5rem; min-width: 0; color: var(--text); text-decoration: none; font-size: .9rem; }
-.opponent:hover { color: var(--accent); }
-.opponent img { width: 2rem; height: 2rem; border-radius: 4px; }
-.matchupRate { flex-shrink: 0; color: var(--accent); text-align: right; font-size: .9rem; }
-.matchupRate small { display: block; color: var(--text-muted); font-size: .7rem; margin-top: .2rem; }
-@media (max-width: 1100px) { .breakdown { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 520px) { .matchupGrid { grid-template-columns: minmax(0, 1fr); } .filters { width: 100%; } .filters label { flex: 1 1 120px; min-width: 0; } }
+.section {
+  min-width: 0;
+  margin-top: 3rem;
+  scroll-margin-top: 1.5rem;
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.heading h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.filters label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.filters select,
+.retry {
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-dark);
+  color: var(--text);
+  font: inherit;
+  max-width: 100%;
+}
+.retry {
+  cursor: pointer;
+}
+.note {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+.warning {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+.breakdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.breakdown h3 {
+  margin-top: 0;
+}
+.matchupGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.matchupGroup {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-dark);
+}
+.matchupGroup h4 {
+  margin: 0 0 0.75rem;
+  color: var(--accent);
+}
+.matchupList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.matchupList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--border);
+}
+.opponent {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.opponent:hover {
+  color: var(--accent);
+}
+.opponent img {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 4px;
+}
+.matchupRate {
+  flex-shrink: 0;
+  color: var(--accent);
+  text-align: right;
+  font-size: 0.9rem;
+}
+.matchupRate small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  margin-top: 0.2rem;
+}
+@media (max-width: 1100px) {
+  .breakdown {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .matchupGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters {
+    width: 100%;
+  }
+  .filters label {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
+}

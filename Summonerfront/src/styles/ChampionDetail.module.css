@@ -42,7 +42,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(9,12,17,.94), rgba(9,12,17,.2) 85%), linear-gradient(0deg, rgba(9,12,17,.86), transparent 80%);
+  background:
+    linear-gradient(90deg, rgba(9, 12, 17, 0.94), rgba(9, 12, 17, 0.2) 85%),
+    linear-gradient(0deg, rgba(9, 12, 17, 0.86), transparent 80%);
   z-index: -1;
 }
 
@@ -58,10 +60,10 @@
 
 .eyebrow {
   color: var(--accent);
-  font-size: .72rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: .14em;
-  margin: 0 0 .75rem;
+  letter-spacing: 0.14em;
+  margin: 0 0 0.75rem;
 }
 
 .hero h1 {
@@ -73,29 +75,29 @@
 .subtitle {
   font-size: clamp(1rem, 2vw, 1.35rem);
   color: var(--text);
-  margin: .75rem 0 1.5rem;
+  margin: 0.75rem 0 1.5rem;
   text-transform: capitalize;
 }
 
 .badges {
   display: flex;
   flex-wrap: wrap;
-  gap: .5rem;
+  gap: 0.5rem;
 }
 
 .badges span {
-  padding: .35rem .7rem;
-  border: 1px solid rgba(217,181,117,.5);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(217, 181, 117, 0.5);
   border-radius: 4px;
-  background: rgba(9,12,17,.6);
+  background: rgba(9, 12, 17, 0.6);
   color: var(--accent);
-  font-size: .8rem;
+  font-size: 0.8rem;
 }
 
 .sectionNav {
   display: flex;
   flex-wrap: wrap;
-  gap: .75rem 1.5rem;
+  gap: 0.75rem 1.5rem;
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--border);
 }
@@ -103,10 +105,11 @@
 .sectionNav a {
   color: var(--text-muted);
   text-decoration: none;
-  padding-block: .25rem;
+  padding-block: 0.25rem;
 }
 
-.sectionNav a:hover, .sectionNav a:focus-visible {
+.sectionNav a:hover,
+.sectionNav a:focus-visible {
   color: var(--accent);
 }
 
@@ -148,8 +151,8 @@
 .ratings > div {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: .5rem;
-  font-size: .85rem;
+  gap: 0.5rem;
+  font-size: 0.85rem;
 }
 
 .ratings dt {
@@ -177,7 +180,7 @@
 
 .abilityPicker {
   display: flex;
-  gap: .65rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
   margin-bottom: 1rem;
 }
@@ -186,8 +189,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .5rem;
-  padding: .65rem;
+  gap: 0.5rem;
+  padding: 0.65rem;
   min-width: 64px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -202,7 +205,8 @@
   border-radius: 4px;
 }
 
-.abilityPicker button[aria-pressed="true"], .abilityPicker button:hover {
+.abilityPicker button[aria-pressed="true"],
+.abilityPicker button:hover {
   border-color: var(--accent);
   color: var(--accent);
   background: var(--accent-muted);
@@ -227,10 +231,11 @@
   margin: 1.5rem 0 0;
 }
 
-.abilityValues dt, .statsGrid dt {
+.abilityValues dt,
+.statsGrid dt {
   color: var(--text-muted);
-  font-size: .8rem;
-  margin-bottom: .5rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
 }
 
 .abilityValues dd {
@@ -240,13 +245,13 @@
 
 .muted {
   color: var(--text-muted);
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: .85rem;
+  gap: 0.85rem;
   margin: 0;
 }
 
@@ -259,13 +264,13 @@
 
 .statsGrid dd {
   font-size: 1.5rem;
-  margin: 0 0 .4rem;
+  margin: 0 0 0.4rem;
   font-weight: 500;
 }
 
 .growth {
   color: var(--accent);
-  font-size: .75rem;
+  font-size: 0.75rem;
 }
 
 .tipsGrid {
@@ -294,17 +299,17 @@
 }
 
 .tipCard li {
-  padding-left: .25rem;
-  margin-top: .75rem;
+  padding-left: 0.25rem;
+  margin-top: 0.75rem;
   line-height: 1.75;
   color: var(--text-muted);
 }
 
 .count {
-  font-size: .85rem;
+  font-size: 0.85rem;
   color: var(--accent);
   vertical-align: middle;
-  margin-left: .4rem;
+  margin-left: 0.4rem;
 }
 
 .skinPreview {
@@ -331,23 +336,23 @@
 .retry {
   border: 1px solid var(--accent);
   border-radius: 4px;
-  padding: .7rem 1rem;
+  padding: 0.7rem 1rem;
   color: var(--accent);
   background: var(--surface-dark);
   cursor: pointer;
 }
 
-.page button:focus-visible, .page a:focus-visible {
+.page button:focus-visible,
+.page a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
-
 @media (max-width: 900px) {
-  .overview, .tipsGrid {
+  .overview,
+  .tipsGrid {
     grid-template-columns: minmax(0, 1fr);
   }
-
 }
 
 @media (max-width: 480px) {
@@ -360,17 +365,17 @@
   }
 
   .hero::before {
-    background: linear-gradient(0deg, rgba(9,12,17,.95), rgba(9,12,17,.15));
+    background: linear-gradient(0deg, rgba(9, 12, 17, 0.95), rgba(9, 12, 17, 0.15));
   }
 
   .abilityPicker {
-    gap: .4rem;
+    gap: 0.4rem;
   }
 
   .abilityPicker button {
     min-width: 0;
     flex: 1;
-    padding: .45rem .25rem;
+    padding: 0.45rem 0.25rem;
   }
 
   .abilityPicker img {
@@ -379,12 +384,11 @@
   }
 
   .sectionNav {
-    gap: .75rem 1rem;
-    font-size: .85rem;
+    gap: 0.75rem 1rem;
+    font-size: 0.85rem;
   }
 
   .section {
     margin-top: 2.5rem;
   }
-
 }
