@@ -17,7 +17,7 @@ export default function Footer() {
                 </section>
                 <section aria-labelledby="footer-games">
                     <h2 id="footer-games">Games we track</h2>
-                    <a className={styles.game} href="https://www.leagueoflegends.com/">League of Legends <span aria-hidden="true">↗</span></a>
+                    <a className={styles.game} href="https://www.leagueoflegends.com/" target="_blank" rel="noopener noreferrer">League of Legends <span aria-hidden="true">↗</span></a>
                     <p>Summoner profiles, match history and champion statistics.</p>
                 </section>
             </div>
